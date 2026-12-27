@@ -13,16 +13,22 @@
 #   skip_quality  — skip the QA testset (fast local iteration)
 #   quality_only  — run only the QA testset
 #   readme_only   — run only `:readme`-tagged items (README/tutorial tests)
+#
+# `:algebraic_petri`-tagged items have an environment of their own too, as
+# AlgebraicPetri can't be installed beside the main test dependencies. Run them
+# with test/algebraic_petri/runtests.jl.
 
 using TestItemRunner
 
+own_environment(ti) = :ad in ti.tags || :algebraic_petri in ti.tags
+
 if "skip_quality" in ARGS
     @run_package_tests filter =
-        ti -> !(:quality in ti.tags) && !(:ad in ti.tags)
+        ti -> !(:quality in ti.tags) && !own_environment(ti)
 elseif "quality_only" in ARGS
     @run_package_tests filter = ti -> :quality in ti.tags
 elseif "readme_only" in ARGS
     @run_package_tests filter = ti -> :readme in ti.tags
 else
-    @run_package_tests filter = ti -> !(:ad in ti.tags)
+    @run_package_tests filter = !own_environment
 end

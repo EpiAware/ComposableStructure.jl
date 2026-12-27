@@ -34,5 +34,6 @@ A child in the north meets 6 children, and 0.9 of those contacts are in the nort
 - [Groups and how they meet](@ref groups) covers settings, missing groups and formulas, with a plot for each.
 - [Mixing and movement](@ref mixing) turns the groups into infections, with contacts that change and people who move.
 - [Compartments](@ref compartments) puts the same groups and movement in an SEIR model.
+- [Petri nets](@ref petri-nets) adds them to a disease model written with AlgebraicPetri.
 - Full interface: [Public API](@ref public-api).
 - Problems and questions: open an issue on the [GitHub repository](https://github.com/EpiAware/ComposableStructure.jl).

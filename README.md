@@ -105,6 +105,7 @@ The matrix is the coupling of a renewal model, such as `Recurrence` in Composabl
 - [LoweredDistributions.jl](https://lowereddistributions.epiaware.org/dev/) turns a delay into the stages of a compartment model.
 - [ReproductionNumber.jl](https://github.com/EpiAware/ReproductionNumber.jl) gives R for the whole population from the matrices of `compartments`.
 - [AlgebraicPetri.jl](https://algebraicjulia.github.io/AlgebraicPetri.jl/dev/) multiplies whole disease models by population structure, and is where the idea of a product of parts comes from.
+  `stratify` adds the groups and moves here to a disease written with it.
   [Libkind and others](https://arxiv.org/abs/2203.16345) describe it.
 
 ## Where to learn more

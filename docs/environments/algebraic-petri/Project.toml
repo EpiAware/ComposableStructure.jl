@@ -1,0 +1,30 @@
+[deps]
+AlgebraicPetri = "4f99eebe-17bf-4e98-b6a1-2c4f205a959b"
+AlgebraOfGraphics = "cbdf2221-f076-402e-a563-3d30da359d67"
+CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
+ComposableStructure = "f40b6be3-dac9-4335-8960-feb8b6ef01b4"
+ConvolvedDistributions = "f5b942c9-bc5b-4664-8486-7f531bb06742"
+DataFramesMeta = "1313f7d8-7da2-5740-9ea0-a2ca25f37964"
+EpiAwareADTools = "908e2895-a690-4874-a954-ca006cb9734d"
+LabelledArrays = "2ee39098-c373-598a-b85f-a56591580800"
+Literate = "98b081ad-f1c9-55d3-8b20-4c87d4299306"
+OrdinaryDiffEqTsit5 = "b1df2697-797e-41e3-8120-5422d3b24e4a"
+ReproductionNumber = "97945c65-b3c0-46ba-a2f9-046b627fc8a2"
+
+[sources]
+ComposableStructure = {path = "../../.."}
+ConvolvedDistributions = {rev = "50dd8aceaec2e9a1fd80be0920699bbb970940a7", url = "https://github.com/EpiAware/ConvolvedDistributions.jl"}
+EpiAwareADTools = {rev = "47c66224f70e08388ffecfef80064b6e1c9517c5", url = "https://github.com/EpiAware/EpiAwareADTools.jl"}
+ReproductionNumber = {rev = "8a0301a4831c9a8d8531d9e946717243dcedf9b0", url = "https://github.com/EpiAware/ReproductionNumber.jl"}
+
+[compat]
+AlgebraicPetri = "0.10"
+AlgebraOfGraphics = "0.13.2"
+CairoMakie = "0.15"
+ConvolvedDistributions = "0.5"
+DataFramesMeta = "0.15"
+EpiAwareADTools = "0.2.5"
+LabelledArrays = "1"
+Literate = "2"
+OrdinaryDiffEqTsit5 = "1, 2"
+ReproductionNumber = "0.1"

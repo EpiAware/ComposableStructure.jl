@@ -35,7 +35,7 @@ using DocStringExtensions: @template, DOCSTRING, EXPORTS, IMPORTS,
 include("docstrings.jl")
 
 export strata, contacts, mixing, movement, by_lag
-export move_rates, compartments, by_day
+export move_rates, compartments, by_day, stratify
 public Strata
 
 include("moves.jl")
@@ -45,6 +45,7 @@ include("mixing.jl")
 include("movement.jl")
 include("compartments.jl")
 include("by_day.jl")
+include("stratify.jl")
 include("show.jl")
 include("precompile.jl")
 
