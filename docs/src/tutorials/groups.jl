@@ -119,7 +119,8 @@ draw(
 # The groups are a table, so [ComposableFormulas](https://github.com/EpiAware/ComposableFormulas.jl) can read them.
 # This formula gives a reproduction number R for each group from effects of age and place.
 
-using ComposableFormulas, StatsModels
+using ComposableFormulas: effects
+using StatsModels
 
 R = effects(@formula(log(R) ~ 1 + age + (1 | place)), people)
 θ = (fixed = [log(1.5), log(0.8), log(0.5)], place = (σ = 0.2, z = [-1.0, 1.0]))
