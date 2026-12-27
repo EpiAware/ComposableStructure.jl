@@ -5,6 +5,11 @@ It is a vector with a named tuple for each group, so anything that reads a
 vector of named tuples or a Tables.jl table can use it.
 `people.age` is the age of each group.
 
+`copy(people)` and `people[:]` are the same groups, with their matrices and
+moves, and `filter` keeps those of some groups.
+Anything else that makes a new vector, such as `collect(people)` or
+`people[1:2]`, gives the rows alone.
+
 Inside are the `levels` of each part, the `cells`, which say the level of each
 part that every group has, the matrices of each part, in `settings` for the
 settings it names and in `default` for the others, and its `moves`.
@@ -206,6 +211,23 @@ Base.@propagate_inbounds function Base.getindex(
     ) where {T}
     return T(map((l, cell) -> l[cell[i]], _levels(people), _cells(people)))
 end
+
+# A copy keeps the matrices and moves, where the method for arrays would give
+# the rows alone.
+function Base.copy(people::Strata{T}) where {T}
+    return Strata{T}(
+        map(copy, _levels(people)), map(copy, _cells(people)),
+        map(each -> map(_copy, each), _settings(people)),
+        map(_copy, _default(people)), map(_copy, _moves(people))
+    )
+end
+Base.getindex(people::Strata, ::Colon) = copy(people)
+_copy(M::Union{AbstractMatrix, UniformScaling}) = copy(M)
+_copy(::Nothing) = nothing
+_copy(moves::Moves) =
+    Moves(copy(moves.from), copy(moves.to), _copy_rates(moves.rates))
+_copy_rates(rates::Vector) = copy(rates)
+_copy_rates(rates::Tuple) = rates
 
 Base.propertynames(people::Strata) = _names(people)
 function Base.getproperty(people::Strata, name::Symbol)

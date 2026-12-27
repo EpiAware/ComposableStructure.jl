@@ -58,6 +58,52 @@ end
     end
 end
 
+# A Wren model copies its arguments when it is built, and the groups have to
+# come through with their matrices. It uses `copy` for groups that are all
+# numbers and `deepcopy` for the others. Each gradient is checked against
+# ForwardDiff's.
+@testitem "Groups are an argument of a Wren model" tags =
+    [:ad, :enzyme, :enzyme_forward, :enzyme_reverse] begin
+    using ComposableRecurrences: Recurrence
+    using ComposableStructure
+    using Enzyme: Enzyme
+    using ForwardDiff: ForwardDiff
+    using LinearAlgebra: I
+    using Wren, Wren.Dists
+
+    @wren function outbreak(cases, people)
+        logR ~ MvNormalScale(zeros(length(people)), 0.3I)
+        school ~ LogNormal(0.0, 0.5)
+        rate ~ LogNormal(-2.0, 0.5)
+        K = mixing(people, exp.(logR); school)
+        P = movement(people; zone = rate)
+        history = ones(length(people), 3)
+        infections = Recurrence([0.2, 0.5, 0.3]; coupling = K * P)(
+            1.0; history, stop = size(cases, 2)
+        )
+        for i in eachindex(cases)
+            @observe cases[i] ~ Poisson(infections[i])
+        end
+        return infections
+    end
+    function groups(ages, zones)
+        school, moves = [6 1; 1 2], [(zones[1] => zones[2]) => 1]
+        age = strata(:age => ages; home = [2 1; 1 2], school)
+        zone = strata(:zone => zones; home = I, school = [9 2; 1 8], moves)
+        return age * zone
+    end
+    cases = [mod(3i, 5) for i in 1:4, _ in 1:6]
+
+    for people in (groups(1:2, 1:2), groups([:child, :adult], ["n", "s"])),
+            mode in (Enzyme.Forward, Enzyme.Reverse)
+
+        model = outbreak(cases, people)
+        checked = Wren.test_ad(model, AutoEnzyme(; mode); verbose = false)
+        @test checked.grad_actual ≈ checked.grad_expected rtol = 1.0e-6
+        @test all(!iszero, checked.grad_actual)
+    end
+end
+
 # Everything in the script is an untyped global of a fresh process, as when a
 # user runs a file.
 @testmodule FreshProcess begin

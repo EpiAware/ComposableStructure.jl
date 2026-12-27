@@ -18,7 +18,7 @@ function _text(people::Strata, i)
     matrix = default === nothing ? "" : ", " * _text(default)
     named = (
         "$name = $(_text(M[i]))"
-            for (name, M) in pairs(_settings(people)) if M[i] !== default
+            for (name, M) in pairs(_settings(people)) if M[i] != default
     )
     moves = _text(_moves(people)[i], levels)
     keywords = join(Iterators.flatten((named, moves)), ", ")
