@@ -107,7 +107,8 @@ end
     @test by_lag(days, P, w) ≈ stack(d -> by_lag(days[:, :, d], P, w), 1:3)
     @test (@inferred by_lag(K, P, w)) isa Array{Float64, 3}
     @test (@inferred by_lag(days, P, w)) isa Array{Float64, 4}
-    @test_throws "`K` is for 2 groups and `P` for 3" by_lag(K, ones(3, 3), w)
+    three = [1 0 0; 0 1 0; 0 0 1]
+    @test_throws "`K` is for 2 groups and `P` for 3" by_lag(K, three, w)
     @test_throws "`w` has 3 rows for 2 groups" by_lag(K, P, ones(3, 2))
 end
 
@@ -193,4 +194,74 @@ end
     ] rtol = 1.0e-9
     # The error halves with the step, so two step sizes give the limit.
     @test 2infected(8) - infected(4) ≈ exact rtol = 2.0e-4
+end
+
+@testitem "by_lag moves people until something happens to them" begin
+    P = [0.9 0.3; 0.1 0.7]
+    delay = [0.1, 0.5, 0.3]
+    @test by_lag(P, delay) ≈ stack(l -> delay[l + 1] * P^l, 0:2)
+    by_group = [0.1 0.5 0.3; 0.4 0.0 0.2]
+    @test by_lag(P, by_group) ≈
+        stack(l -> P^l * [by_group[1, l + 1] 0; 0 by_group[2, l + 1]], 0:2)
+    @test (@inferred by_lag(P, delay)) isa Array{Float64, 3}
+    @test_throws "`delay` has 3 rows for 2 groups" by_lag(P, ones(3, 2))
+    # The infections between groups in place of the movement.
+    K = [1.0 0.2; 0.5 2.0]
+    @test_throws "from `movement(people)`" by_lag(K, delay)
+    @test_throws "from `movement(people)`" by_lag(P, K, delay)
+end
+
+@testitem "reports by where people are approach an exact solution" begin
+    using ComposableRecurrences, LinearAlgebra
+
+    people = strata(:age => [:child, :adult], [2.0 1.5; 1.4 1.6]) * strata(
+        :place => [:north, :south], [0.9 0.2; 0.1 0.8];
+        moves = [(:north => :south) => 0.15, (:south => :north) => 0.1]
+    )
+    K, Q = mixing(people, [1.2, 1.6, 0.8, 1.5]), move_rates(people)
+    first_case, days = [1.0, 0, 0, 0], 15
+    # The rate and the chance of a report depend on where people are infected.
+    rate, chance = [0.5, 0.5, 0.2, 0.2], [0.6, 0.6, 0.9, 0.9]
+    infection(x) = x <= 0 ? 0.0 : 1 - (1 + x / 2) * exp(-x / 2)
+    report(x, j) = x <= 0 ? 0.0 : chance[j] * (1 - exp(-rate[j] * x))
+
+    function reported(steps)
+        h, stop = 1 / steps, days * steps
+        mass(F, l) = F((l + 0.5) * h) - F((l - 0.5) * h)
+        P = movement(people, h)
+        A = by_lag(K, P, [mass(infection, l) for l in 1:(40steps - 1)])
+        A[:, :, 1] .+= infection(h / 2) .* K
+        add = [first_case zeros(4, stop - 1)]
+        history = zeros(4, 1)
+        y = Recurrence(Pairwise(A))(1.0; history, add, stop)
+        delay = [mass(x -> report(x, j), l) for j in 1:4, l in 0:(stop - 1)]
+        B = by_lag(P, delay)
+        return [
+            sum(
+                B[i, j, l + 1] * y[j, t - l]
+                    for t in 1:stop for l in 0:(t - 1) for j in 1:4
+            ) for i in 1:4
+        ]
+    end
+
+    # Two stages to infecting others, and for each person waiting to be
+    # reported, both where they are and where they were infected.
+    waiting = kron(Diagonal(-rate), I(4)) + kron(I(4), Q)
+    enter, leave = zeros(16, 4), zeros(4, 16)
+    for j in 1:4, i in 1:4
+        i == j && (enter[i + 4 * (j - 1), j] = chance[j])
+        leave[i, i + 4 * (j - 1)] = rate[j]
+    end
+    half, Z = 0.5I(4), zeros(4, 4)
+    rates = [
+        (Q - half) (K / 2) zeros(4, 16) Z
+        half (Q - half) zeros(4, 16) Z
+        zeros(16, 4) (enter * K / 2) waiting zeros(16, 4)
+        Z Z leave Z
+    ]
+    start = [first_case; zeros(4); enter * first_case; zeros(4)]
+    exact = (exp(days * rates) * start)[25:28]
+
+    # The error halves with the step, so two step sizes give the limit.
+    @test 2reported(4) - reported(2) ≈ exact rtol = 2.0e-3
 end

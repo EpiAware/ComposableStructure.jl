@@ -102,6 +102,19 @@ function stages(x)
     return sum(abs2, (F - V) * v) + sum(abs2, (F2 - V2) * v)
 end
 
+# Where people are when they are reported, with the rates of moving, the delay
+# and the chance of a report by group in `x`.
+function reports(x)
+    P = movement(MOVERS; place = exp.(x[1:2]))
+    delay = exp.(x[6:10]) .* permutedims(softmax(x[3:5]))
+    B = by_lag(P, delay)
+    total = zero(eltype(B))
+    for lag in axes(B, 3), h in axes(B, 2), g in axes(B, 1)
+        total += g * lag * B[g, h, lag]^2
+    end
+    return total
+end
+
 "The scenarios as `(; name, f, x)`."
 function problems()
     start(n) = [0.3 * (-1)^i * i / 4 for i in 1:n]
@@ -111,6 +124,7 @@ function problems()
         (name = "renewal with movement", f = renewal, x = start(12)),
         (name = "renewal by day", f = renewal_by_day, x = start(25) ./ 5),
         (name = "contacts by day", f = coupling_by_day, x = start(3)),
+        (name = "reports with movement", f = reports, x = start(10) ./ 3),
         (name = "compartments", f = stages, x = start(11) ./ 3),
     ]
 end

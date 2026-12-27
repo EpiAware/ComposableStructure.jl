@@ -7,7 +7,7 @@ disease for every group, such as `:I_child_north`, and a dictionary with the
 rate of each transition by name, which `vectorfield(petri_net)` takes as its
 parameters.
 
-An infection has two inputs, and the infected person is the one who is still
+An infection has two inputs, and the infectious person is the one who is still
 there afterwards, as `I` is in `(:S, :I) => (:E, :I)`.
 Its rate from group ``h`` to group ``g`` is the rate given for it times
 ``K_{gh}``.
@@ -29,6 +29,8 @@ Only defined when AlgebraicPetri is loaded.
 - `moves`: the rates of moving, from [`move_rates`](@ref), or `nothing`.
 - `stay`: the states in which nobody moves, such as `[:H]` for hospital.
 - `sizes`: the number of people in each group, when the states count people.
+  They stay fixed as people move, so use rates of moving that keep the number
+  in each group about level.
   Without it the susceptible state is the share of its group.
 
 # Examples

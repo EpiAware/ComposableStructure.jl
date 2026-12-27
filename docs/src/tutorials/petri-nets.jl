@@ -40,6 +40,8 @@ sizes = [50_000, 50_000]
 model = stratify(seihr, place, K; rates, moves = Q, stay = [:H], sizes)
 model.petri_net[:sname]
 
+# `sizes` stays fixed as people move, so here as many move north as south.
+#
 # These are the states of an ordinary net, which `vectorfield` turns into equations.
 # The outbreak starts with 10 infectious people in the north.
 
