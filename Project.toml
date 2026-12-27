@@ -12,8 +12,15 @@ DocStringExtensions = "ffbed154-4ef7-542d-bbb7-c09d3a79fcae"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 PrecompileTools = "aea7be01-6a6a-4083-8856-8a6e6704d82a"
 
+[weakdeps]
+LoweredDistributions = "8539b7eb-0b85-40d0-a8a6-65093c3d0137"
+
+[extensions]
+ComposableStructureLoweredDistributionsExt = "LoweredDistributions"
+
 [compat]
 DocStringExtensions = "0.9.5"
 LinearAlgebra = "1"
+LoweredDistributions = "0.2"
 PrecompileTools = "1"
 julia = "1.12"

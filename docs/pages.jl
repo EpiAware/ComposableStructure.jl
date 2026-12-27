@@ -33,10 +33,14 @@ pages = [
         "Overview" => "tutorials/index.md",
         "Groups and how they meet" => "tutorials/groups.md",
         "Mixing and movement" => "tutorials/mixing.md",
+        "Compartments" => "tutorials/compartments.md",
     ],
     "Reference" => [
         "Public API" => "lib/public.md",
         "Internal API" => "lib/internals.md",
+        "Extensions" => [
+            "LoweredDistributions" => "extensions/lowered-distributions.md",
+        ],
     ],
     "Benchmarks" => [
         "AD comparison" => "benchmarks/ad-comparison.md",

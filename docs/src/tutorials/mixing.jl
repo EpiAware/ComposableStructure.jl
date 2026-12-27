@@ -41,14 +41,10 @@ infections = Recurrence(generation_time; coupling = K)(
     1.0; history = start, stop = 40
 )
 
-function by_day(infections, run = "")
-    days = [@transform(DataFrame(people), :day = d) for d in axes(infections, 2)]
-    return @transform(
-        reduce(vcat, days), :infections = vec(infections), :run = run
-    )
-end
+# `by_day` gives a table with a row for each group and day.
+
 draw(
-    data(by_day(infections)) *
+    data(DataFrame(by_day(people; infections))) *
         mapping(
         :day => "Day", :infections => "Infections";
         color = :age => "Age", col = :place
@@ -73,15 +69,15 @@ function outbreak(chance, school)
     return model(1.0; history = start, stop = 40)
 end
 
-runs = vcat(
-    by_day(outbreak(0.16, 1.0), "As surveyed"),
-    by_day(outbreak(0.16, 0.5), "Half")
-)
+as_surveyed, half = outbreak(0.16, 1.0), outbreak(0.16, 0.5)
+runs = DataFrame(by_day(people; as_surveyed, half))
 draw(
     data(@subset(runs, :place .== "North")) *
         mapping(
-        :day => "Day", :infections => "Infections";
-        color = :age => "Age", col = :run => "School contacts"
+        :day => "Day",
+        [:as_surveyed, :half] .=> "Infections";
+        color = :age => "Age",
+        col = dims(1) => renamer(["School as surveyed", "Half"])
     ) * visual(Lines, linewidth = 2);
     axis = (; yscale = log10)
 )
@@ -136,7 +132,7 @@ people = age * strata(
 A = by_lag(mixing(people, R), movement(people), generation_time)
 moved = Recurrence(Pairwise(A))(1.0; history = start, stop = 40)
 draw(
-    data(by_day(moved)) *
+    data(DataFrame(by_day(people; infections = moved))) *
         mapping(
         :day => "Day", :infections => "Infections";
         color = :age => "Age", col = :place
