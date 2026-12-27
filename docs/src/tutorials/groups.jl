@@ -8,6 +8,7 @@
 #
 # A part has a name, its levels, and a matrix for each setting in which people meet.
 # A column is the person, and a row is who they meet.
+# So a column adds up to all the contacts of one person, which is a quick check that a matrix is the right way round.
 # Many surveys have a row for each person asked, and `permutedims` turns such a matrix round.
 
 using ComposableStructure, LinearAlgebra
@@ -118,7 +119,8 @@ draw(
 # The groups are a table, so [ComposableFormulas](https://github.com/EpiAware/ComposableFormulas.jl) can read them.
 # This formula gives a reproduction number R for each group from effects of age and place.
 
-using ComposableFormulas, StatsModels
+using ComposableFormulas: effects
+using StatsModels
 
 R = effects(@formula(log(R) ~ 1 + age + (1 | place)), people)
 θ = (fixed = [log(1.5), log(0.8), log(0.5)], place = (σ = 0.2, z = [-1.0, 1.0]))

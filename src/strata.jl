@@ -129,6 +129,17 @@ function strata(
     )
 end
 
+# Any other call, such as a name that is not a symbol or two parts at once.
+function strata(args...; kwargs...)
+    throw(
+        ArgumentError(
+            "write one part at a time, a name and its levels, such as " *
+                "`strata(:age => [:child, :adult])`, and multiply parts " *
+                "with `*`"
+        )
+    )
+end
+
 # A matrix of contacts, checked against the `n` levels of a part.
 _matrix(::Nothing, name, n, setting) = nothing
 function _matrix(J::UniformScaling, name, n, setting)
@@ -146,6 +157,16 @@ function _matrix(M::AbstractMatrix{<:Real}, name, n, setting)
     return Matrix(M)
 end
 _matrix(M, name, n, setting) = _throw_matrix(M, name, setting)
+function _matrix(M::AbstractMatrix, name, n, setting)
+    throw(
+        ArgumentError(
+            "the matrix of `$name` for $setting has entries that are not " *
+                "numbers; give every pair of levels a number, 0 for no " *
+                "contacts"
+        )
+    )
+end
+_matrix(::Pair, name, n, setting) = strata()
 
 @noinline function _throw_matrix(M, name, setting)
     throw(

@@ -55,6 +55,15 @@ end
     age = strata(levels; home = ones(2, 2), work = I)
     @test_throws "such as `:age => [:a, :b]`" strata(:age => "child")
     @test_throws "`age` has no levels" strata(:age => Symbol[])
+    for wrong in (
+            () -> strata("age" => [:a]), () -> strata(:age, [:a]),
+            () -> strata(; age = [:a]), () -> strata(levels, :place => [:n]),
+        )
+        @test_throws "one part at a time" wrong()
+    end
+    @test_throws "entries that are not numbers" begin
+        strata(levels; home = [1 missing; 1 2])
+    end
     @test_throws "same level more than once" strata(:age => [:a, :a])
     @test_throws "2 levels, so its matrix for `home` is 2 × 2, got 3 × 3" begin
         strata(levels; home = ones(3, 3))
