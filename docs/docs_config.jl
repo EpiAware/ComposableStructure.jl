@@ -17,7 +17,7 @@ const LIGHT_TUTORIALS = String["groups.jl", "mixing.jl", "compartments.jl"]
 # in a fresh subprocess so native/memory state cannot accumulate. The
 # kit-managed AD-comparison page is registered in `HEAVY_BENCHMARKS` below
 # instead, so this list starts empty and is yours to fill.
-const HEAVY_TUTORIALS = String[]
+const HEAVY_TUTORIALS = String["petri-nets.jl"]
 
 # Where tutorial `.jl` sources and rendered `.md` pages live, relative to
 # `docs/src`. The standard is `"tutorials"`; tutorials sit in its sub-folders.
@@ -27,7 +27,9 @@ const TUTORIALS_SUBDIR = "tutorials"
 # pairs, keyed by the rendered page's path relative to `TUTORIALS_SUBDIR`.
 # Preserve the tutorial's `@id` in the heading (e.g. `"# [Title](@id
 # my-anchor)"`) so cross-references still resolve in a fast build.
-const TUTORIAL_STUBS = Pair{String, String}[]
+const TUTORIAL_STUBS = Pair{String, String}[
+    "petri-nets.md" => "# [Petri nets](@id petri-nets)",
+]
 
 # Heavy tutorials that always render from their `TUTORIAL_STUBS` heading and
 # never execute, independent of `--skip-notebooks` — the escape hatch for a
@@ -61,7 +63,10 @@ const FORCE_STUB_TUTORIALS = String[]
 # incompatible versions simply get one environment each. The managed
 # Dependabot config watches that path and nowhere else: an environment
 # elsewhere still builds, but its dependencies are never updated.
-const TUTORIAL_ENVIRONMENTS = Pair{String, String}[]
+# AlgebraicPetri can't be installed beside the other docs dependencies.
+const TUTORIAL_ENVIRONMENTS = Pair{String, String}[
+    "petri-nets.jl" => "environments/algebraic-petri",
+]
 
 # How many heavy tutorials execute at once, each still in its own subprocess.
 # `1` runs them one after another, which is the right default: memory rather
@@ -152,7 +157,7 @@ const EXTENSION_TRIGGERS_IN_DOCS = true
 # trigger whose `[compat]` conflicts with another docs dependency. The other
 # triggers are still added. The extension's seeded page then carries an inert
 # `@autodocs` block, unless you add the trigger to `docs/Project.toml` yourself.
-const EXTENSION_TRIGGERS_NOT_IN_DOCS = String[]
+const EXTENSION_TRIGGERS_NOT_IN_DOCS = String["AlgebraicPetri"]
 
 # Regexes for URLs to skip during the (full-build) linkcheck, e.g. a page
 # published by a separate workflow that is not yet live.
@@ -227,6 +232,7 @@ const TUTORIALS = Pair{String, Any}[
     "Groups and how they meet" => "groups.md",
     "Mixing and movement" => "mixing.md",
     "Compartments" => "compartments.md",
+    "Petri nets" => "petri-nets.md",
 ]
 
 # How-to guides: task pages and the FAQ, under `docs/src/how-to/`.

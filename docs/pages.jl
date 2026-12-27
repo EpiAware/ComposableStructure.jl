@@ -34,11 +34,13 @@ pages = [
         "Groups and how they meet" => "tutorials/groups.md",
         "Mixing and movement" => "tutorials/mixing.md",
         "Compartments" => "tutorials/compartments.md",
+        "Petri nets" => "tutorials/petri-nets.md",
     ],
     "Reference" => [
         "Public API" => "lib/public.md",
         "Internal API" => "lib/internals.md",
         "Extensions" => [
+            "AlgebraicPetri" => "extensions/algebraic-petri.md",
             "LoweredDistributions" => "extensions/lowered-distributions.md",
         ],
     ],

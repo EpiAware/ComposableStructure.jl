@@ -68,6 +68,8 @@ const QA_CONFIG = (
     #      prefixes = ("MyPkg", "SomeTrigger"),
     #      expect_phantoms = false,    # true if a third party adds phantoms
     #      broken = false)             # true to quarantine a known ambiguity
+    # The AlgebraicPetri extension is tested in test/algebraic_petri, as its
+    # trigger is not in this environment.
     extensions = (
         (;
             name = :ComposableStructureLoweredDistributionsExt,
