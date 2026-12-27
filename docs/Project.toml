@@ -4,6 +4,7 @@ AlgebraOfGraphics = "cbdf2221-f076-402e-a563-3d30da359d67"
 CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
 Chairmarks = "0ca39b1e-fe0b-4e98-acfc-b1656634c4de"
 ComposableFormulas = "a3e041cd-1912-4d1f-8f0b-838257b18f18"
+ComposableRecurrences = "4e7e49c6-d082-4112-9a58-49588f39a74b"
 ComposableStructure = "f40b6be3-dac9-4335-8960-feb8b6ef01b4"
 DataFramesMeta = "1313f7d8-7da2-5740-9ea0-a2ca25f37964"
 DifferentiationInterfaceTest = "a82114a7-5aa3-49a8-9643-716bb13727a3"
@@ -19,6 +20,7 @@ StatsModels = "3eaba693-59b7-5ba5-a881-562e759f1c8d"
 [sources]
 ADFixtures = {path = "../test/ADFixtures"}
 ComposableFormulas = {rev = "d50cdfa4df27d9a28e746c6357c09f7059e04879", url = "https://github.com/EpiAware/ComposableFormulas.jl"}
+ComposableRecurrences = {rev = "bb71e20db7f9961b5ae4fc1cc86fb89a6ab8b989", url = "https://github.com/EpiAware/ComposableRecurrences.jl"}
 ComposableStructure = {path = ".."}
 EpiAwarePackageTools = {rev = "f0c0d3a398b7ee0f7f671c6525dd7221a3585f74", url = "https://github.com/EpiAware/EpiAwarePackageTools.jl"}
 
@@ -27,6 +29,7 @@ AlgebraOfGraphics = "0.13.2"
 CairoMakie = "0.15"
 Chairmarks = "1"
 ComposableFormulas = "0.1"
+ComposableRecurrences = "0.3"
 DataFramesMeta = "0.15"
 DifferentiationInterfaceTest = "0.9, 0.10, 0.11"
 Documenter = "1"

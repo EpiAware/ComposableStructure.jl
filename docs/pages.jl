@@ -32,6 +32,7 @@ pages = [
     "Tutorials" => [
         "Overview" => "tutorials/index.md",
         "Groups and how they meet" => "tutorials/groups.md",
+        "Mixing and movement" => "tutorials/mixing.md",
     ],
     "Reference" => [
         "Public API" => "lib/public.md",

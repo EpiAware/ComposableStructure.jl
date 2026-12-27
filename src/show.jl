@@ -20,9 +20,23 @@ function _text(people::Strata, i)
         "$name = $(_text(M[i]))"
             for (name, M) in pairs(_settings(people)) if M[i] !== default
     )
-    settings = isempty(named) ? "" : "; " * join(named, ", ")
+    moves = _text(_moves(people)[i], levels)
+    keywords = join(Iterators.flatten((named, moves)), ", ")
+    settings = isempty(keywords) ? "" : "; " * keywords
     name = _names(people)[i]
     return string("strata(:", name, " => ", shown, matrix, settings, ")")
 end
 _text(J::UniformScaling) = isone(J.λ) ? "I" : "$(J.λ)I"
 _text(M::AbstractMatrix) = "$(size(M, 1))×$(size(M, 2)) matrix"
+
+_text(::Nothing, levels) = ()
+function _text(moves::Moves, levels)
+    n = length(moves.rates)
+    n > 3 && return ("moves = $n moves",)
+    rates = collect(Any, moves.rates)
+    each = map(moves.from, moves.to, rates) do from, to, rate
+        text = rate isa Real ? repr(rate) : "p -> ..."
+        "($(repr(levels[from])) => $(repr(levels[to]))) => $text"
+    end
+    return ("moves = [" * join(each, ", ") * "]",)
+end

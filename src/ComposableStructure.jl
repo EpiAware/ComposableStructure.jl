@@ -1,6 +1,6 @@
 @doc raw"""
-Which groups a population has and how they meet, built by multiplying small
-parts.
+Which groups a population has, how they meet and how people move between them,
+built by multiplying small parts.
 
 # Examples
 
@@ -34,11 +34,14 @@ using DocStringExtensions: @template, DOCSTRING, EXPORTS, IMPORTS,
 # docstrings are defined (see src/docstrings.jl).
 include("docstrings.jl")
 
-export strata, contacts
+export strata, contacts, mixing, movement, by_lag
 public Strata
 
+include("moves.jl")
 include("strata.jl")
 include("contacts.jl")
+include("mixing.jl")
+include("movement.jl")
 include("show.jl")
 include("precompile.jl")
 

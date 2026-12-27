@@ -10,12 +10,14 @@
 | [![cov ForwardDiff](https://codecov.io/gh/EpiAware/ComposableStructure.jl/graph/badge.svg?flag=ad-forwarddiff)](https://app.codecov.io/gh/EpiAware/ComposableStructure.jl?flags%5B0%5D=ad-forwarddiff) | [![cov ReverseDiff](https://codecov.io/gh/EpiAware/ComposableStructure.jl/graph/badge.svg?flag=ad-reversediff)](https://app.codecov.io/gh/EpiAware/ComposableStructure.jl?flags%5B0%5D=ad-reversediff) | [![cov ReverseDiff compiled](https://codecov.io/gh/EpiAware/ComposableStructure.jl/graph/badge.svg?flag=ad-reversediff-compiled)](https://app.codecov.io/gh/EpiAware/ComposableStructure.jl?flags%5B0%5D=ad-reversediff-compiled) | [![cov Enzyme forward](https://codecov.io/gh/EpiAware/ComposableStructure.jl/graph/badge.svg?flag=ad-enzyme-forward)](https://app.codecov.io/gh/EpiAware/ComposableStructure.jl?flags%5B0%5D=ad-enzyme-forward) | [![cov Enzyme reverse](https://codecov.io/gh/EpiAware/ComposableStructure.jl/graph/badge.svg?flag=ad-enzyme-reverse)](https://app.codecov.io/gh/EpiAware/ComposableStructure.jl?flags%5B0%5D=ad-enzyme-reverse) | [![cov Mooncake reverse](https://codecov.io/gh/EpiAware/ComposableStructure.jl/graph/badge.svg?flag=ad-mooncake-reverse)](https://app.codecov.io/gh/EpiAware/ComposableStructure.jl?flags%5B0%5D=ad-mooncake-reverse) | [![cov Mooncake forward](https://codecov.io/gh/EpiAware/ComposableStructure.jl/graph/badge.svg?flag=ad-mooncake-forward)](https://app.codecov.io/gh/EpiAware/ComposableStructure.jl?flags%5B0%5D=ad-mooncake-forward) |
 <!-- badges:end -->
 
-The groups in a population and how they meet, built by multiplying small parts.
+The groups in a population, how they meet and how they move, built by multiplying small parts.
 
 ## Why ComposableStructure?
 
 - Describe age, place or vaccination once each, and multiply them to get every group.
 - Keep each way of meeting, such as home or work, as its own setting, and change one without touching the others.
+- Say how many people someone in each group infects, and get back who they are.
+- Tell people who visit from people who move for good, and follow the ones who move after they are infected.
 - Drop groups that don't exist with `filter`, and the contacts follow.
 - Get back a table with a row for each group and an ordinary matrix of contacts, which go wherever a model takes them.
 
@@ -84,10 +86,21 @@ draw(
 )
 ```
 
+`mixing` turns the contacts into infections.
+Its columns add up to R, the number of people that one infected person in each group infects.
+
+```julia
+R = [1.6, 1.1, 0.8, 1.6, 1.1]
+K = mixing(people, R)
+```
+
+The matrix is the coupling of a renewal model, such as `Recurrence` in ComposableRecurrences.
+[Mixing and movement](https://composablestructure.epiaware.org/dev/tutorials/mixing) runs one, with contacts that change over time and people who move.
+
 ## Related packages
 
 - [ComposableFormulas.jl](https://github.com/EpiAware/ComposableFormulas.jl) turns a formula over the table of groups into a number for each group.
-- [ComposableRecurrences.jl](https://composablerecurrences.epiaware.org/dev/) runs renewal models, which take a matrix of contacts as their coupling.
+- [ComposableRecurrences.jl](https://composablerecurrences.epiaware.org/dev/) runs renewal models, which take the infections between groups as their coupling.
 - [AlgebraicPetri.jl](https://algebraicjulia.github.io/AlgebraicPetri.jl/dev/) multiplies whole disease models by population structure, and is where the idea of a product of parts comes from.
   [Libkind and others](https://arxiv.org/abs/2203.16345) describe it.
 

@@ -69,13 +69,18 @@ end
         using Enzyme: Enzyme
 
         age = strata(:age => [:a, :b]; home = [2 1; 1 2], work = [0 1; 1 5])
-        place = strata(:place => [:n, :s], [0.9 0.2; 0.1 0.8])
+        moves = [(:n => :s) => 1, (:s => :n) => p -> p.age == :a ? 0.5 : 1]
+        place = strata(:place => [:n, :s], [0.9 0.2; 0.1 0.8]; moves)
         people = age * place
-        loss(x) = sum(abs2, contacts(people; home = exp(x[1]), work = x[2]))
-        x = [0.2, 0.7]
+        function loss(x)
+            K = mixing(people, x[1:4]; home = exp(x[5]), work = x[6])
+            P = movement(people; place = x[7:8])
+            return sum(abs2, by_lag(K, P, [0.4, 0.6]) .+ x[6])
+        end
+        x = [1.2, 0.7, 1.5, 0.9, 0.2, 0.7, 0.1, 0.3]
         h = 1.0e-6
-        step(i) = [j == i ? h : 0.0 for j in 1:2]
-        slope = [(loss(x + step(i)) - loss(x - step(i))) / 2h for i in 1:2]
+        step(i) = [j == i ? h : 0.0 for j in 1:8]
+        slope = [(loss(x + step(i)) - loss(x - step(i))) / 2h for i in 1:8]
         isapprox(gradient(loss, $backend, x), slope; rtol = 1.0e-4) || exit(1)
         """
         flags = `--startup-file=no --project=$(Base.active_project())`
