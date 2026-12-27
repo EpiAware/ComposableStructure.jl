@@ -42,19 +42,54 @@ round.(movement(place, 7); digits = 2)
 """
 function movement(people::Strata, days::Real = 1; scales...)
     _check_positive(days, "`days`")
+    return _exp(days .* move_rates(people; scales...))
+end
+
+@doc raw"""
+The rates of moving between groups, as a matrix.
+
+Element `[g, h]` is the rate at which a person in group `h` moves to group `g`,
+per day, and the diagonal is minus the rate of leaving, so every column adds up
+to 0.
+[`movement`](@ref) gives where people are after some days of moving at these
+rates.
+
+# Arguments
+- `people`: the groups, from [`strata`](@ref) with `moves`.
+
+# Keyword Arguments
+- `scales`: a number, or a vector with a number for each move, that multiplies
+  the rates of a part, as for [`movement`](@ref).
+
+# Examples
+
+```jldoctest
+using ComposableStructure
+
+place = strata(:place => [:north, :south]; moves = [(:north => :south) => 0.1])
+move_rates(place)
+
+# output
+
+2×2 Matrix{Float64}:
+ -0.1  0.0
+  0.1  0.0
+```
+"""
+function move_rates(people::Strata; scales...)
     given = values(scales)
     _check_move_scales(given, people)
     names, n = _names(people), length(people)::Int
     ones_by_part = NamedTuple{names}(map(Returns(true), names))
     all_scales = values(merge(ones_by_part, given))
-    T = float(promote_type(typeof(days), map(eltype, all_scales)...))
+    T = float(promote_type(map(eltype, all_scales)...))
     Q = zeros(T, (n, n))
     index = _group_index(people)
     parts = ntuple(identity, length(names))
     map(parts, _moves(people), all_scales) do part, moves, scale
-        _add_rates!(Q, people, index, part, moves, scale, days)
+        _add_rates!(Q, people, index, part, moves, scale)
     end
-    return _exp(Q)
+    return Q
 end
 
 function _check_move_scales(given, people)
@@ -90,14 +125,14 @@ function _group_index(people)
     return index
 end
 
-_add_rates!(Q, people, index, part, ::Nothing, scale, days) = nothing
-function _add_rates!(Q, people, index, part, moves::Moves, scale, days)
+_add_rates!(Q, people, index, part, ::Nothing, scale) = nothing
+function _add_rates!(Q, people, index, part, moves::Moves, scale)
     from, to = _cells(people)[part], _destinations(people, index, part, moves)
     rates = _rates(people, from, moves)
     for h in axes(to, 1), k in axes(to, 2)
         g = to[h, k]
         g == 0 && continue
-        rate = _of(scale, k) * rates[h, k] * days
+        rate = _of(scale, k) * rates[h, k]
         Q[g, h] += rate
         Q[h, h] -= rate
     end

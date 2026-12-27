@@ -12,7 +12,8 @@ using DifferentiationInterface: DifferentiationInterface
 import DifferentiationInterfaceTest as DIT
 import ForwardDiff, ReverseDiff, Enzyme, Mooncake
 using ComposableRecurrences: Pairwise, Recurrence, TimeVarying
-using ComposableStructure: by_lag, contacts, mixing, movement, strata
+using ComposableStructure: by_lag, compartments, contacts, mixing, move_rates,
+    movement, strata
 using LinearAlgebra: I
 
 export scenarios, backends, broken_scenario_names,
@@ -88,6 +89,19 @@ function coupling_by_day(x)
     return sum(@. 3 * log(y) - y)
 end
 
+# Compartments, with R by group, the rates of moving, the rate of leaving each
+# stage and how infectious each stage is all in `x`.
+function stages(x)
+    K = mixing(MOVERS, exp.(x[1:5]))
+    Q = move_rates(MOVERS; place = exp.(x[6:7]))
+    a, b = exp(x[8]), exp(x[9])
+    S = [-a a; zero(a) -b]
+    F, V = compartments(K, S, [1.0, 0.0], exp.(x[10:11]); moves = Q)
+    F2, V2 = compartments(K, S, [0.7, 0.3])
+    v = 1:10
+    return sum(abs2, (F - V) * v) + sum(abs2, (F2 - V2) * v)
+end
+
 "The scenarios as `(; name, f, x)`."
 function problems()
     start(n) = [0.3 * (-1)^i * i / 4 for i in 1:n]
@@ -97,6 +111,7 @@ function problems()
         (name = "renewal with movement", f = renewal, x = start(12)),
         (name = "renewal by day", f = renewal_by_day, x = start(25) ./ 5),
         (name = "contacts by day", f = coupling_by_day, x = start(3)),
+        (name = "compartments", f = stages, x = start(11) ./ 3),
     ]
 end
 

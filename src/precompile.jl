@@ -2,6 +2,7 @@
 # run quickly the first time.
 @setup_workload begin
     home, work = [2.0 1.0; 1.0 2.0], [0.0 0.0; 0.0 5.0]
+    stages = [-1.0 1.0; 0.0 -1.0]
     @compile_workload begin
         age = strata(:age => [:child, :adult]; home, work)
         place = strata(
@@ -13,6 +14,8 @@
         contacts(people; work = 0.5)
         K = mixing(people, ones(length(people)))
         by_lag(K, movement(people), [0.5, 0.5])
+        compartments(K, stages, [1, 0]; moves = move_rates(people))
+        by_day(people; infections = K)
         people.age
         sprint(show, people)
     end
