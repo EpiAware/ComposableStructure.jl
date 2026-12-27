@@ -1,0 +1,39 @@
+[deps]
+ADFixtures = "b87bc09d-0a16-4423-897c-131a2b313800"
+AlgebraOfGraphics = "cbdf2221-f076-402e-a563-3d30da359d67"
+CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
+Chairmarks = "0ca39b1e-fe0b-4e98-acfc-b1656634c4de"
+ComposableFormulas = "a3e041cd-1912-4d1f-8f0b-838257b18f18"
+ComposableStructure = "f40b6be3-dac9-4335-8960-feb8b6ef01b4"
+DataFramesMeta = "1313f7d8-7da2-5740-9ea0-a2ca25f37964"
+DifferentiationInterfaceTest = "a82114a7-5aa3-49a8-9643-716bb13727a3"
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+DocumenterCitations = "daee34ce-89f3-4625-b898-19384cb65244"
+DocumenterVitepress = "4710194d-e776-4893-9690-8d956a29c365"
+EpiAwarePackageTools = "7aaea248-0d11-4a0d-a7dc-86da30abb951"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+Literate = "98b081ad-f1c9-55d3-8b20-4c87d4299306"
+Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
+StatsModels = "3eaba693-59b7-5ba5-a881-562e759f1c8d"
+
+[sources]
+ADFixtures = {path = "../test/ADFixtures"}
+ComposableFormulas = {rev = "d50cdfa4df27d9a28e746c6357c09f7059e04879", url = "https://github.com/EpiAware/ComposableFormulas.jl"}
+ComposableStructure = {path = ".."}
+EpiAwarePackageTools = {rev = "f0c0d3a398b7ee0f7f671c6525dd7221a3585f74", url = "https://github.com/EpiAware/EpiAwarePackageTools.jl"}
+
+[compat]
+AlgebraOfGraphics = "0.13.2"
+CairoMakie = "0.15"
+Chairmarks = "1"
+ComposableFormulas = "0.1"
+DataFramesMeta = "0.15"
+DifferentiationInterfaceTest = "0.9, 0.10, 0.11"
+Documenter = "1"
+DocumenterCitations = "1"
+DocumenterVitepress = "0.3"
+EpiAwarePackageTools = "0.6"
+LinearAlgebra = "1"
+Literate = "2"
+Statistics = "1"
+StatsModels = "0.7"
