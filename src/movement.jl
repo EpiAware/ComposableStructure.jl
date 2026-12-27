@@ -227,6 +227,8 @@ where ``K`` is the mixing, ``P`` the movement over one day and ``w`` the share
 of infections on each day.
 `Recurrence(Pairwise(by_lag(K, P, w)))` in ComposableRecurrences is then a
 renewal model in which people move.
+The first lag is day 1, unlike in `by_lag(P, delay)`, which is for a
+`Convolution` and starts at day 0.
 
 # Arguments
 - `K`: the infections one infected person causes, from [`mixing`](@ref), or a
@@ -278,6 +280,69 @@ function by_lag(
     return A
 end
 
+@doc raw"""
+Where people are when something happens to them a while after infection, such
+as a report or a death, by days since infection.
+
+A person infected in group ``h`` has had ``l`` days to move by the time it
+happens, ``l`` days after infection:
+
+```math
+B_{g h l} = f_{hl} (P^l)_{gh},
+```
+
+where ``P`` is the movement over one day and ``f`` the chance that it happens
+``l`` days after infection.
+The first lag is day 0, before anyone has moved, as a `Convolution` in
+ComposableRecurrences reads it.
+This differs from `by_lag(K, P, w)`, which starts at day 1 as a `Recurrence`
+does.
+Using one where the other belongs moves everything by a day with no error.
+
+The delay is the one for the group a person was infected in, wherever they go.
+For a delay from another event, such as onset to report, "infected in" is the
+group they were in at that event.
+
+# Arguments
+- `P`: where people are a day later, from [`movement`](@ref).
+- `delay`: the chance that it happens 0, 1, 2, ... days after infection.
+  A matrix has a row for each group that a person can be infected in.
+  The chances add up to less than 1 when it doesn't happen to everyone, as for
+  `risk .* delay`.
+
+# Examples
+
+```jldoctest
+using ComposableStructure
+
+place = strata(:place => [:north, :south]; moves = [(:north => :south) => 1])
+B = by_lag(movement(place), [0.5, 0.5])
+round.(B[:, 1, :]; digits = 2)
+
+# output
+
+2×2 Matrix{Float64}:
+ 0.5  0.18
+ 0.0  0.32
+```
+"""
+function by_lag(
+        P::AbstractMatrix{<:Real}, delay::AbstractVecOrMat{<:Real}
+    )
+    n, lags = size(P, 1), size(delay, ndims(delay))
+    _check_by_lag(P, P, delay, "delay")
+    T = float(promote_type(eltype(P), eltype(delay)))
+    B = Array{T}(undef, n, n, lags)
+    M = _plus_identity(zero(P), 1)
+    for lag in 1:lags
+        for h in 1:n, g in 1:n
+            B[g, h, lag] = _weight(delay, h, lag) * M[g, h]
+        end
+        lag == lags || (M = M * P)
+    end
+    return B
+end
+
 function _by_lag!(A, K, P, w, day)
     M = K
     for lag in axes(A, 3)
@@ -291,15 +356,27 @@ end
 _weight(w::AbstractVector, h, lag) = w[lag]
 _weight(w::AbstractMatrix, h, lag) = w[h, lag]
 
-function _check_by_lag(K, P, w)
+function _check_by_lag(K, P, w, name = "w")
     n = size(P, 1)
     size(P) == (n, n) && size(K, 1) == size(K, 2) == n || throw(
         DimensionMismatch(
             "`K` is for $(size(K, 1)) groups and `P` for $n"
         )
     )
+    for h in 1:n
+        total = zero(eltype(P))
+        for g in 1:n
+            total += P[g, h]
+        end
+        isapprox(total, 1; atol = 1.0e-6) || throw(
+            ArgumentError(
+                "column $h of `P` adds up to $total and not 1; `P` is where " *
+                    "people are a day later, from `movement(people)`"
+            )
+        )
+    end
     w isa AbstractVector || size(w, 1) == n || throw(
-        DimensionMismatch("`w` has $(size(w, 1)) rows for $n groups")
+        DimensionMismatch("`$name` has $(size(w, 1)) rows for $n groups")
     )
     return nothing
 end

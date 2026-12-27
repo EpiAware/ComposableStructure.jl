@@ -173,8 +173,8 @@ function _step(name, from, to, rate)
     length(from) == 2 && length(still_there) == 1 || throw(
         ArgumentError(
             "can't tell who infects whom in `$name`; an infection has two " *
-                "inputs, and only the infected one is also an output, as in " *
-                "`(:S, :I) => (:E, :I)`"
+                "inputs, and only the infectious one is also an output, as " *
+                "in `(:S, :I) => (:E, :I)`"
         )
     )
     infectious = only(still_there)
