@@ -50,6 +50,11 @@ end
     F, V = compartments(K, delay)
     @test F ≈ first(compartments(K, S, [1, 0, 0], [0, 0, 1]))
     @test V ≈ last(compartments(K, S, [1, 0, 0]))
+    @test !any(x -> x === -0.0, F)
+    # Rates that don't quite add up, as after rounding.
+    rough = [-0.3 0.1 + 0.2 0; 0 -0.4 0.4; 0 0 -0.4]
+    @test -0.3 + (0.1 + 0.2) > 0
+    @test first(compartments(K, rough, [1, 0, 0]))[1:2, 5:6] ≈ 0.4K
     moves = [-0.1 0; 0.1 0]
     F, V = compartments(K, delay, [0, 1, 1]; moves)
     @test F ≈ first(compartments(K, S, [1, 0, 0], [0, 1, 1]))

@@ -35,7 +35,7 @@ function seir!(dU, U, p, t)
     new = S ./ N .* (K * (γ .* I))
     dU .= [-new (new .- σ .* E) (σ .* E .- γ .* I) (γ .* I)] .+ Q * U
     return nothing
-end
+end;
 
 # `K` holds the infections one person causes over the whole time they are infectious, so each day they cause γ of it.
 # The outbreak starts with 10 infectious adults in the north.
@@ -45,11 +45,12 @@ start = [sizes zeros(4, 3)]
 start[2, 1] -= 10
 start[2, 3] = 10
 days = 0:120
-solution = solve(ODEProblem(seir!, start, (0.0, 120.0)), Tsit5(); saveat = days)
-infectious = stack(U -> U[:, 3], solution.u)
+problem = ODEProblem(seir!, start, (0.0, 120.0))
+solution = solve(problem, Tsit5(); saveat = days);
 
 # `by_day` gives a table with a row for each group and day.
 
+infectious = stack(U -> U[:, 3], solution.u)
 draw(
     data(DataFrame(by_day(people, days; infectious))) *
         mapping(
@@ -97,7 +98,7 @@ draw(
 # ## Stages from a delay
 #
 # A delay from LoweredDistributions gives its own stages.
-# With a generation time and nothing else, people infect as they leave the last stage, so these compartments are the continuous form of the renewal model in [Mixing and movement](@ref mixing).
+# With a generation time and nothing else, people infect as they leave the last stage, so these compartments are the continuous form of a renewal model like those in [Mixing and movement](@ref mixing).
 
 using Distributions, LoweredDistributions
 

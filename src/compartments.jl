@@ -59,18 +59,20 @@ F
 function compartments(
         K::AbstractMatrix{<:Real}, S::AbstractMatrix{<:Real},
         start::AbstractVector{<:Real},
-        infectious::AbstractVector{<:Real} = _leaving(S);
+        infectious::Union{Nothing, AbstractVector{<:Real}} = nothing;
         moves::Union{Nothing, AbstractMatrix{<:Real}} = nothing
     )
     _check_compartments(K, S, start, infectious, moves)
+    each = infectious === nothing ? _leaving(S) : infectious
     # One person's infectiousness over all stages is 1, so that the columns of
     # `K` are the numbers infected.
-    total = _total_infectiousness(S, start, infectious)
-    return _new_infections(K, start, infectious, total),
+    total = _total_infectiousness(S, start, each)
+    return _new_infections(K, start, each, total),
         _transitions(S, size(K, 1), moves)
 end
 
-_leaving(S) = [-_row_sum(S, i) for i in axes(S, 1)]
+# The rate of finishing from each stage.
+_leaving(S) = [zero(eltype(S)) - _row_sum(S, i) for i in axes(S, 1)]
 function _row_sum(S, i)
     total = zero(eltype(S))
     for j in axes(S, 2)
@@ -158,12 +160,13 @@ function _check_compartments(K, S, start, infectious, moves)
     size(K) == (n, n) && size(S) == (k, k) || throw(
         DimensionMismatch("`K` and `S` have to be square")
     )
-    length(start) == length(infectious) == k || throw(
-        DimensionMismatch(
-            "there are $k stages, and `start` has $(length(start)) numbers " *
-                "and `infectious` $(length(infectious))"
+    for (name, x) in (("start", start), ("infectious", infectious))
+        x === nothing || length(x) == k || throw(
+            DimensionMismatch(
+                "there are $k stages, and `$name` has $(length(x)) numbers"
+            )
         )
-    )
+    end
     moves === nothing || size(moves) == (n, n) || throw(
         DimensionMismatch(
             "`K` is for $n groups and `moves` for $(size(moves, 1))"
@@ -178,6 +181,7 @@ function _check_compartments(K, S, start, infectious, moves)
         )
     )
     _check_positive(start, "the chance of starting in a stage")
-    _check_positive(infectious, "how infectious a stage is")
+    infectious === nothing ||
+        _check_positive(infectious, "how infectious a stage is")
     return nothing
 end
