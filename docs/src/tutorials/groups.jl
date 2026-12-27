@@ -62,7 +62,7 @@ draw(
     figure = (; size = (800, 700)), axis = (; xticklabelrotation = pi / 4)
 )
 
-# Places only meet at work, so the top left and bottom right blocks are empty everywhere else.
+# The top left and bottom right of each panel are contacts between places, and of the three settings only work has any.
 #
 # ## Changing one setting
 #
@@ -97,7 +97,7 @@ people = filter(p -> !(p.age == "Old" && p.place == "South"), people)
 
 vaccine = strata(:vaccinated => ["No", "Yes"], [0.4 0.4; 0.6 0.6])
 everyone = people * vaccine
-met = @transform(DataFrame(everyone), :met = contacts(everyone)[:, 1])
+met = @transform(DataFrame(everyone), :met = contacts(everyone)[:, 2])
 draw(
     data(met) *
         mapping(
@@ -107,8 +107,8 @@ draw(
     ) * visual(BarPlot)
 )
 
-# These are the contacts of one unvaccinated child in the north.
-# Each bar is split 40 to 60, and the south is empty because children don't travel to work.
+# These are the contacts of the second group, an unvaccinated adult in the north.
+# Each bar is split 40 to 60, and the contacts in the south are those at work.
 #
 # ## A number for each group
 #
