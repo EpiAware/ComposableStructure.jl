@@ -1,0 +1,12 @@
+[deps]
+ComposableStructure = "f40b6be3-dac9-4335-8960-feb8b6ef01b4"
+EpiAwarePackageTools = "7aaea248-0d11-4a0d-a7dc-86da30abb951"
+JET = "c3a54625-cd67-489e-a8e7-0a5a0ff4e31b"
+
+[sources]
+ComposableStructure = {path = "../.."}
+EpiAwarePackageTools = {rev = "f0c0d3a398b7ee0f7f671c6525dd7221a3585f74", url = "https://github.com/EpiAware/EpiAwarePackageTools.jl"}
+
+[compat]
+EpiAwarePackageTools = "0.6"
+JET = "0.11, 0.12, 0.13"
