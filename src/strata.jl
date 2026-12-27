@@ -6,8 +6,8 @@ vector of named tuples or a Tables.jl table can use it.
 `people.age` is the age of each group.
 
 Inside are the `levels` of each part, the `cells`, which say the level of each
-part that every group has, and the matrices of each part, in `settings` for the
-settings it names and in `default` for the others.
+part that every group has, the matrices of each part, in `settings` for the
+settings it names and in `default` for the others, and its `moves`.
 
 # Examples
 
@@ -24,6 +24,7 @@ people[3]
 """
 struct Strata{
         T <: NamedTuple, L <: Tuple, C <: Tuple, S <: NamedTuple, D <: Tuple,
+        M <: Tuple,
     } <: AbstractVector{T}
     "The levels of each part."
     levels::L
@@ -33,10 +34,14 @@ struct Strata{
     settings::S
     "The matrix of each part for a setting it doesn't name, or `nothing`."
     default::D
+    "The moves between the levels of each part, or `nothing`."
+    moves::M
 
-    function Strata{T}(levels, cells, settings, default) where {T <: NamedTuple}
-        types = map(typeof, (levels, cells, settings, default))
-        return new{T, types...}(levels, cells, settings, default)
+    function Strata{T}(
+            levels, cells, settings, default, moves
+        ) where {T <: NamedTuple}
+        types = map(typeof, (levels, cells, settings, default, moves))
+        return new{T, types...}(levels, cells, settings, default, moves)
     end
 end
 
@@ -58,15 +63,23 @@ for each level they can meet.
 A survey table often has a row for each person asked, so transpose it first.
 Use `I` when people only meet others in the same level.
 
+People can also move from one level to another for good.
+`moves = [(:north => :south) => 0.05]` moves people from the north to the south
+at a rate of 0.05 a day, and [`movement`](@ref) says where they end up.
+A rate can be a function of the person, such as
+`p -> p.age == :old ? 0.01 : 0.05`.
+People who visit and come back are contacts, not moves.
+
 Build the groups once, before a fit, as Enzyme can't differentiate their
 matrices.
-The scales in [`contacts`](@ref) can be fitted.
+The scales in [`contacts`](@ref) and [`movement`](@ref) can be fitted.
 
 # Arguments
 - `part`: the name and the levels, such as `:age => [:child, :adult]`.
 - `matrix`: one matrix, or `I`, for every setting that isn't named.
 
 # Keyword Arguments
+- `moves`: a list of moves, each `(from => to) => rate`, with rates per day.
 - `settings`: a matrix, or `I`, for each setting.
 
 # Examples
@@ -86,8 +99,12 @@ length(people)
 
 # See also
 - [`contacts`](@ref): the contacts between every pair of groups.
+- [`mixing`](@ref): the infections in every group from each other group.
+- [`movement`](@ref): where people are after some days.
 """
-function strata(part::Pair{Symbol}, matrix = nothing; settings...)
+function strata(
+        part::Pair{Symbol}, matrix = nothing; moves = nothing, settings...
+    )
     name, list = part
     list isa Union{AbstractVector, Tuple} || throw(
         ArgumentError(
@@ -108,7 +125,7 @@ function strata(part::Pair{Symbol}, matrix = nothing; settings...)
     end
     return Strata{NamedTuple{(name,), Tuple{eltype(levels)}}}(
         (levels,), (collect(1:n),), NamedTuple{keys(settings)}(each),
-        (default,)
+        (default,), (_moves(moves, name, levels),)
     )
 end
 
@@ -159,6 +176,7 @@ _levels(people::Strata) = getfield(people, :levels)
 _cells(people::Strata) = getfield(people, :cells)
 _settings(people::Strata) = getfield(people, :settings)
 _default(people::Strata) = getfield(people, :default)
+_moves(people::Strata) = getfield(people, :moves)
 
 Base.size(people::Strata) = size(first(_cells(people)))
 Base.IndexStyle(::Type{<:Strata}) = IndexLinear()
@@ -208,7 +226,7 @@ function Base.:*(a::Strata, b::Strata)
     end
     return Strata{T}(
         (_levels(a)..., _levels(b)...), cells, NamedTuple{names}(settings),
-        (_default(a)..., _default(b)...)
+        (_default(a)..., _default(b)...), (_moves(a)..., _moves(b)...)
     )
 end
 
@@ -257,6 +275,7 @@ function Base.filter(keep, people::Strata)
     isempty(kept) && throw(ArgumentError("the filter leaves no groups"))
     cells = map(cell -> cell[kept], _cells(people))
     return Strata{eltype(people)}(
-        _levels(people), cells, _settings(people), _default(people)
+        _levels(people), cells, _settings(people), _default(people),
+        _moves(people)
     )
 end

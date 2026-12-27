@@ -11,7 +11,7 @@
 # (`TUTORIAL_STUBS`, `FORCE_STUB_TUTORIALS`, `TUTORIAL_ENVIRONMENTS`) uses the
 # same relative path. Light tutorials emit `@example` blocks Documenter runs
 # in-process; keep cheap tutorials here.
-const LIGHT_TUTORIALS = String["groups.jl"]
+const LIGHT_TUTORIALS = String["groups.jl", "mixing.jl"]
 
 # Heavy tutorials (live MCMC fits, multi-backend AD, plotting) each run once
 # in a fresh subprocess so native/memory state cannot accumulate. The
@@ -161,6 +161,7 @@ const LINKCHECK_IGNORE = Regex[]
 # README -> index.md link rewrites: `from => to` pairs applied line by line,
 # e.g. rewriting an absolute docs URL to an in-site `@ref`.
 const INDEX_REWRITES = Pair{String, String}[
+    "https://composablestructure.epiaware.org/dev/tutorials/mixing" => "@ref mixing",
     "https://composablestructure.epiaware.org/dev/tutorials/" => "@ref tutorials",
 ]
 
@@ -223,6 +224,7 @@ const HISTORY_REGRESSION_THRESHOLD = 1.1
 # relative path (`"getting-started/first-fit.jl"`).
 const TUTORIALS = Pair{String, Any}[
     "Groups and how they meet" => "groups.md",
+    "Mixing and movement" => "mixing.md",
 ]
 
 # How-to guides: task pages and the FAQ, under `docs/src/how-to/`.

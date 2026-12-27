@@ -32,5 +32,6 @@ A child in the north meets 6 children, and 0.9 of those contacts are in the nort
 ## Where to go next
 
 - [Groups and how they meet](@ref groups) covers settings, missing groups and formulas, with a plot for each.
+- [Mixing and movement](@ref mixing) turns the groups into infections, with contacts that change and people who move.
 - Full interface: [Public API](@ref public-api).
 - Problems and questions: open an issue on the [GitHub repository](https://github.com/EpiAware/ComposableStructure.jl).

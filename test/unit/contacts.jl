@@ -67,7 +67,7 @@ end
     end
     @test_throws DomainError contacts(age; home = -1)
     @test_throws DomainError contacts(age; home = NaN)
-    @test_throws "has to be a number" contacts(age; home = [1])
+    @test_throws "has to be a number" contacts(age; home = "1")
     bare = strata(:place => [:n, :s])
     @test_throws "say how people meet by `place`" contacts(bare)
 end

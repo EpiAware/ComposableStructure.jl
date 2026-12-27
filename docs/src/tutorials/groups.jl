@@ -97,7 +97,10 @@ people = filter(p -> !(p.age == "Old" && p.place == "South"), people)
 
 vaccine = strata(:vaccinated => ["No", "Yes"], [0.4 0.4; 0.6 0.6])
 everyone = people * vaccine
-met = @transform(DataFrame(everyone), :met = contacts(everyone)[:, 2])
+adult = findfirst(
+    ==((age = "Adult", place = "North", vaccinated = "No")), everyone
+)
+met = @transform(DataFrame(everyone), :met = contacts(everyone)[:, adult])
 draw(
     data(met) *
         mapping(
@@ -107,7 +110,7 @@ draw(
     ) * visual(BarPlot)
 )
 
-# These are the contacts of the second group, an unvaccinated adult in the north.
+# These are the contacts of an unvaccinated adult in the north.
 # Each bar is split 40 to 60, and the contacts in the south are those at work.
 #
 # ## A number for each group
@@ -128,6 +131,7 @@ draw(
 )
 
 # There is a bar for each of the five groups, in the same order as the contacts.
+# [Mixing and movement](@ref mixing) uses an R like this one in a renewal model.
 #
 # ## Where the idea comes from
 #

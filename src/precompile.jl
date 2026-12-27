@@ -4,10 +4,15 @@
     home, work = [2.0 1.0; 1.0 2.0], [0.0 0.0; 0.0 5.0]
     @compile_workload begin
         age = strata(:age => [:child, :adult]; home, work)
-        place = strata(:place => [:north, :south]; home = I, work = home)
+        place = strata(
+            :place => [:north, :south]; home = I, work = home,
+            moves = [(:north => :south) => 0.1]
+        )
         people = filter(p -> p.age == :adult || p.place == :north, age * place)
         contacts(people)
         contacts(people; work = 0.5)
+        K = mixing(people, ones(length(people)))
+        by_lag(K, movement(people), [0.5, 0.5])
         people.age
         sprint(show, people)
     end
