@@ -56,7 +56,8 @@ function _contacts(days, settings, scales, cells)
     W = _scales_by_day(scales, days)
     n = length(first(cells))
     C = zeros(eltype(W), n, n, days)
-    foreach(ntuple(identity, length(settings)), settings) do s, matrices
+    # `map` over tuples keeps the type of each entry, and `foreach` does not.
+    map(ntuple(identity, length(settings)), settings) do s, matrices
         _add_setting!(C, view(W, s, :), matrices, cells)
     end
     return C
@@ -85,7 +86,7 @@ _ndays(scale::AbstractVector) = length(scale)
 function _scales_by_day(scales, days)
     T = float(promote_type(map(eltype, scales)...))
     W = zeros(T, length(scales), days)
-    foreach(ntuple(identity, length(scales)), scales) do s, scale
+    map(ntuple(identity, length(scales)), scales) do s, scale
         for day in axes(W, 2)
             W[s, day] = _on(scale, day)
         end

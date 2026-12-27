@@ -51,7 +51,7 @@ function movement(people::Strata, days::Real = 1; scales...)
     Q = zeros(T, (n, n))
     index = _group_index(people)
     parts = ntuple(identity, length(names))
-    foreach(parts, _moves(people), all_scales) do part, moves, scale
+    map(parts, _moves(people), all_scales) do part, moves, scale
         _add_rates!(Q, people, index, part, moves, scale, days)
     end
     return _exp(Q)
