@@ -28,6 +28,37 @@ end
     @test vaccine * people == filter(keep, collect(vaccine * age * place))
 end
 
+@testitem "a copy of the groups keeps their matrices and moves" begin
+    using LinearAlgebra
+
+    for (ages, zones) in ((1:2, 1:3), ([:child, :old], ["n", "s", "w"]))
+        moves = [
+            (zones[1] => zones[2]) => 0.1, (zones[2] => zones[3]) => p -> 0.2,
+        ]
+        age = strata(:age => ages; home = [2 1; 1 2], work = I)
+        zone = strata(:zone => zones, ones(3, 3); moves)
+        people = filter(p -> p.zone != zones[3], age * zone)
+        for same in (copy(people), deepcopy(people), people[:])
+            @test typeof(same) == typeof(people)
+            @test same == people
+            @test contacts(same; work = 0.5) == contacts(people; work = 0.5)
+            @test movement(same) == movement(people)
+            @test sprint(show, same) == sprint(show, people)
+        end
+        # The rows alone.
+        rows = [(; age = p.age, zone = p.zone) for p in people]
+        for plain in (collect(people), people[1:end], people[trues(4)])
+            @test plain isa Vector
+            @test plain == rows
+        end
+    end
+    age = strata(:age => 1:2; home = [2.0 1; 1 2], work = I)
+    same = @inferred copy(age)
+    # Nothing is shared.
+    home(people) = only(getfield(people, :settings).home)
+    @test home(same) !== home(age)
+end
+
 @testitem "groups are a table" begin
     using Tables
 
