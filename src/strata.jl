@@ -43,12 +43,15 @@ end
 @doc raw"""
 One part of a population: a name, its levels and how people in them meet.
 
-Multiply parts with `*` to get every combination of their levels, and drop
-combinations that don't exist with `filter`.
+Multiply parts with `*` to get every combination of their levels, with the
+first part changing fastest, and drop combinations that don't exist with
+`filter`.
 
 Each keyword is a setting, a way of meeting that you name, such as `home` or
 `work`.
-Parts multiply within a setting, and [`contacts`](@ref) adds the settings up.
+Parts multiply within a setting, so work contacts are those by age times those
+by place, and [`contacts`](@ref) adds the settings up.
+Every part therefore needs a matrix for every setting that any of them names.
 
 A setting is a matrix with a column for each level a person can be in and a row
 for each level they can meet.
@@ -181,35 +184,10 @@ _list(names) = join(("`$name`" for name in names), ", ", " and ")
 
 # == Products and filters ==
 
-@doc raw"""
-Every combination of the groups of `a` and `b`, with the groups of `a` changing
-fastest.
-
-Contacts multiply within a setting: work contacts are those by age times those
-by place.
-Both sides therefore need a matrix for every setting that either names.
-
-# Arguments
-- `a`, `b`: parts, or products of them, from [`strata`](@ref).
-
-# Examples
-
-```jldoctest
-using ComposableStructure
-
-people = strata(:age => [:child, :adult]) * strata(:place => [:north, :south])
-people.age
-
-# output
-
-4-element Vector{Symbol}:
- :child
- :adult
- :child
- :adult
-```
-"""
-function Base.:*(a::Strata{A}, b::Strata{B}) where {A, B}
+# Every combination of the groups of `a` and `b`, with those of `a` changing
+# fastest. The docstring of `strata` describes it.
+function Base.:*(a::Strata, b::Strata)
+    A, B = eltype(a), eltype(b)
     twice = filter(in(fieldnames(B)), fieldnames(A))
     isempty(twice) || throw(
         ArgumentError(
@@ -274,11 +252,11 @@ filter(p -> p.age == :child || p.place == :north, people).place
  :south
 ```
 """
-function Base.filter(keep, people::Strata{T}) where {T}
+function Base.filter(keep, people::Strata)
     kept = findall(keep, people)
     isempty(kept) && throw(ArgumentError("the filter leaves no groups"))
     cells = map(cell -> cell[kept], _cells(people))
-    return Strata{T}(
+    return Strata{eltype(people)}(
         _levels(people), cells, _settings(people), _default(people)
     )
 end

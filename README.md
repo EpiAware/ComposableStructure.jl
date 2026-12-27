@@ -87,7 +87,7 @@ draw(
 ## Related packages
 
 - [ComposableFormulas.jl](https://github.com/EpiAware/ComposableFormulas.jl) turns a formula over the table of groups into a number for each group.
-- [ComposableRecurrences.jl](https://composablerecurrences.epiaware.org/stable/) runs renewal models, which take a matrix of contacts as their coupling.
+- [ComposableRecurrences.jl](https://composablerecurrences.epiaware.org/dev/) runs renewal models, which take a matrix of contacts as their coupling.
 - [AlgebraicPetri.jl](https://algebraicjulia.github.io/AlgebraicPetri.jl/dev/) multiplies whole disease models by population structure, and is where the idea of a product of parts comes from.
   [Libkind and others](https://arxiv.org/abs/2203.16345) describe it.
 
