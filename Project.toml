@@ -1,7 +1,7 @@
 name = "ComposableStructure"
 uuid = "f40b6be3-dac9-4335-8960-feb8b6ef01b4"
 license = "MIT"
-version = "0.1.0"
+version = "0.1.1"
 authors = ["Sam Abbott", "EpiAware contributors"]
 
 [workspace]
