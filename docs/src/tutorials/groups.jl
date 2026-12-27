@@ -8,6 +8,7 @@
 #
 # A part has a name, its levels, and a matrix for each setting in which people meet.
 # A column is the person, and a row is who they meet.
+# So a column adds up to all the contacts of one person, which is a quick check that a matrix is the right way round.
 # Many surveys have a row for each person asked, and `permutedims` turns such a matrix round.
 
 using ComposableStructure, LinearAlgebra

@@ -42,7 +42,11 @@ end
 
 @testitem "errors in the mixing say what to write" begin
     age = strata(:age => [:a, :b]; home = [2 0; 1 0], school = [6 0; 0 1])
-    @test_throws "`R` has 3 rows for 2 groups" mixing(age, ones(3))
+    @test_throws "`R` has 3 numbers for 2 groups" mixing(age, ones(3))
+    @test_throws "`R` is 5 × 2 and needs a row for each of the 2" begin
+        mixing(age, ones(5, 2))
+    end
+    @test_throws "as in `mixing(people, R)`" mixing(age; R = 2)
     @test_throws "`R` has to be a number" mixing(age, "2")
     @test_throws DomainError mixing(age, -1)
     @test_throws DomainError mixing(age, [1.0, NaN])

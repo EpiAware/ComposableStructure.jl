@@ -44,6 +44,9 @@ mixing(age, [2.0, 1.0])
 ```
 """
 function mixing(people::Strata, R = 1; scales...)
+    haskey(scales, :R) && throw(
+        ArgumentError("`R` goes after the groups, as in `mixing(people, R)`")
+    )
     _check_R(R, length(people))
     C = contacts(people; scales...)
     return _mixing(C, R, people)
@@ -113,7 +116,13 @@ function _check_R(R, n)
         )
     )
     R isa Real || size(R, 1) == n || throw(
-        DimensionMismatch("`R` has $(size(R, 1)) rows for $n groups")
+        DimensionMismatch(
+            R isa AbstractVector ?
+                "`R` has $(length(R)) numbers for $n groups, in the order of " *
+                "`collect(people)`" :
+                "`R` is $(size(R, 1)) × $(size(R, 2)) and needs a row for " *
+                "each of the $n groups and a column for each day"
+        )
     )
     _check_positive(R, "`R`")
     return nothing

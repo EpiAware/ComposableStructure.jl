@@ -29,6 +29,21 @@ contacts(people)
 
 A child in the north meets 6 children, and 0.9 of those contacts are in the north, so the first number is 5.4.
 
+## Which function to use
+
+| To get | Write |
+|:--|:--|
+| the groups | `strata(...) * strata(...)`, and `filter` to drop some |
+| who meets whom | `contacts(people)` |
+| who infects whom, when you know R | `mixing(people, R)` |
+| who infects whom, when you know the chance per contact | `chance .* contacts(people)` |
+| where people are after some days | `movement(people, days)` |
+| how fast people move, for a model in compartments | `move_rates(people)` |
+| R for the whole population | `compartments(K, S, start, infectious)`, then ReproductionNumber |
+| a table by group and day | `by_day(people; infections)` |
+
+In every matrix a column is the person and a row is who they meet, whom they infect or where they go.
+
 ## Where to go next
 
 - [Groups and how they meet](@ref groups) covers settings, missing groups and formulas, with a plot for each.
