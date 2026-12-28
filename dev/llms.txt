@@ -1,0 +1,52 @@
+# ComposableStructure.jl
+
+> The groups in a population, how they meet and how they move, built by multiplying small parts.
+
+Base URL: https://composablestructure.epiaware.org/dev/
+
+Repository: https://github.com/EpiAware/ComposableStructure.jl. Load only the individual `.md` pages needed for your task, or query live installed docstrings with `@doc ComposableStructure.<symbol>`.
+
+### Public API
+
+Full signatures and docstrings live in [Public API](lib/public.md) or via `@doc ComposableStructure.<symbol>`.
+
+- `Strata`: The groups that `strata` builds, on their own or multiplied together.
+- `by_day`: A table with a row for each group and day, from matrices with a row for each group and a column for each day.
+- `compartments`: The matrices of a compartment model with groups, `F` for new infections and `V` for everything else.
+- `contacts`: The contacts between every pair of groups, as a matrix.
+- `mixing`: The infections in every group caused by one infected person in each group, as a matrix.
+- `move_rates`: The rates of moving between groups, as a matrix.
+- `movement`: Where people are after some days of moving, as a matrix.
+- `strata`: One part of a population: a name, its levels and how people in them meet.
+- `stratify`: Groups and movement for a disease model written as a Petri net in AlgebraicPetri.
+
+## Overview
+
+- [Home](index.md): The groups in a population, how they meet and how they move, built by multiplying small parts.
+- [Release notes](release-notes.md): Every release of this package is published as a GitHub release.
+
+## Tutorials
+
+- [Overview](tutorials/index.md): A population has two ages and two places.
+- [Groups and how they meet](tutorials/groups.md): This page is for anyone who needs a model with more than one group of people, such as ages, places or vaccination.
+- [Mixing and movement](tutorials/mixing.md): This page is for anyone who wants a renewal model with groups of people.
+- [Compartments](tutorials/compartments.md): This page is for anyone who writes models as compartments, such as SEIR, and wants groups of people and movement in them.
+- [Petri nets](tutorials/petri-nets.md): This page is for anyone who writes disease models with [AlgebraicPetri](https://algebraicjulia.github.io/AlgebraicPetri.jl/dev/), or who needs a move that depends on the stage of the disease.
+
+## Reference
+
+- [Public API](lib/public.md): Full public API reference for ComposableStructure.jl.
+- [Internal API](lib/internals.md): Internal implementation documentation for ComposableStructure.jl.
+- [AlgebraicPetri](extensions/algebraic-petri.md): `ComposableStructureAlgebraicPetriExt` is loaded automatically when AlgebraicPetri is available alongside ComposableStructure.
+- [LoweredDistributions](extensions/lowered-distributions.md): `ComposableStructureLoweredDistributionsExt` is loaded automatically when LoweredDistributions is available alongside ComposableStructure.
+
+## Benchmarks
+
+- [AD comparison](benchmarks/ad-comparison.md): What each AD backend costs on ComposableStructure.jl's shared AD scenario set.
+
+## Development
+
+- [Overview](developer/index.md): This page is for anyone working on `ComposableStructure` itself.
+- [Contributing](developer/contributing.md): This page is for anyone opening an issue or pull request on `ComposableStructure`.
+- [Release process](developer/release-process.md): This page is for maintainers releasing a new version of `ComposableStructure`.
+
