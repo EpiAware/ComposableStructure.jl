@@ -76,7 +76,7 @@ draw(
 )
 ```
 
-![](tvsbtzf.png){width=800px height=700px}
+![](tzvyznd.png){width=800px height=700px}
 
 The top left and bottom right of each panel are contacts between places, and of the three settings only work has any.
 
@@ -98,7 +98,7 @@ draw(
 )
 ```
 
-![](pefufbs.png){width=600px height=450px}
+![](iowhsii.png){width=600px height=450px}
 
 Children lose most of their contacts, and older people none.
 
@@ -135,7 +135,7 @@ draw(
 )
 ```
 
-![](jnyubcz.png){width=600px height=450px}
+![](bkzoufp.png){width=600px height=450px}
 
 These are the contacts of an unvaccinated adult in the north. Each bar is split 40 to 60, and the contacts in the south are those at work.
 
@@ -158,7 +158,7 @@ draw(
 )
 ```
 
-![](ikwdluf.png){width=600px height=450px}
+![](vduodng.png){width=600px height=450px}
 
 There is a bar for each of the five groups, in the same order as the contacts. [Mixing and movement](/tutorials/mixing#mixing) uses an R like this one in a renewal model.
 

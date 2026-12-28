@@ -31,6 +31,7 @@ Full signatures and docstrings live in [Public API](lib/public.md) or via `@doc 
 - [Groups and how they meet](tutorials/groups.md): This page is for anyone who needs a model with more than one group of people, such as ages, places or vaccination.
 - [Mixing and movement](tutorials/mixing.md): This page is for anyone who wants a renewal model with groups of people.
 - [Compartments](tutorials/compartments.md): This page is for anyone who writes models as compartments, such as SEIR, and wants groups of people and movement in them.
+- [Trees of infections](tutorials/trees.md): This page is for anyone who knows who infected whom in an outbreak, or wants to simulate it, and has groups of people.
 - [Petri nets](tutorials/petri-nets.md): This page is for anyone who writes disease models with [AlgebraicPetri](https://algebraicjulia.github.io/AlgebraicPetri.jl/dev/), or who needs a move that depends on the stage of the disease.
 
 ## Reference

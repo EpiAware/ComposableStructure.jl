@@ -75,7 +75,7 @@ draw(
 )
 ```
 
-![](zuwgguc.png){width=600px height=450px}
+![](zsbdqtj.png){width=600px height=450px}
 
 The south follows the north, as only adults at work carry infection between them.
 
@@ -107,7 +107,7 @@ draw(
 )
 ```
 
-![](gswenrm.png){width=600px height=450px}
+![](tvyavpk.png){width=600px height=450px}
 
 Infections in children fall when schools close, and grow again when they open. With half the contacts at school, closing them matters less.
 
@@ -144,7 +144,7 @@ draw(
 )
 ```
 
-![](peugtsk.png){width=600px height=450px}
+![](zjoxemk.png){width=600px height=450px}
 
 For visitors the share is the same every day, and for movers it grows with the time they have had to move.
 
@@ -171,7 +171,7 @@ draw(
 )
 ```
 
-![](ehorsbs.png){width=600px height=450px}
+![](gqvsvrr.png){width=600px height=450px}
 
 People only meet within a place, so the first infections in the south come from people who moved there. The south overtakes the north, as nobody moves back.
 
@@ -203,7 +203,7 @@ draw(
 )
 ```
 
-![](gxaguhi.png){width=800px height=350px}
+![](bjfbiow.png){width=800px height=350px}
 
 Counting people where they were infected puts too many reports in the north, as some have left by the time they are reported.
 
