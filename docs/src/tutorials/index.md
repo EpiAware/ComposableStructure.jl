@@ -40,11 +40,12 @@ A child in the north meets 6 children, and 0.9 of those contacts are in the nort
 | where people are after some days | `movement(people, days)` |
 | infections when people move after infection | `Recurrence(Moving(w, movement(people)); coupling = K)` |
 | reports by where people are now | `Convolution(Moving(delay, movement(people)))` |
+| who infected whom, with a group for each person | `branching(Poisson, delay, w; groups = K)` |
 | how fast people move, for a model in compartments | `move_rates(people)` |
 | R for the whole population | `compartments(K, S, start, infectious)`, then ReproductionNumber |
 | a table by group and day | `by_day(people; infections)` |
 
-`Recurrence`, `Convolution` and `Moving` come from [ComposableRecurrences](https://composablerecurrences.epiaware.org/dev/).
+`Recurrence`, `Convolution` and `Moving` come from [ComposableRecurrences](https://composablerecurrences.epiaware.org/dev/), and `branching` from [ComposedDistributions](https://composeddistributions.epiaware.org/dev/).
 In every matrix a column is the person and a row is who they meet, whom they infect or where they go.
 
 ## Where to go next
@@ -52,6 +53,7 @@ In every matrix a column is the person and a row is who they meet, whom they inf
 - [Groups and how they meet](@ref groups) covers settings, missing groups and formulas, with a plot for each.
 - [Mixing and movement](@ref mixing) turns the groups into infections, with contacts that change and people who move.
 - [Compartments](@ref compartments) puts the same groups and movement in an SEIR model.
+- [Trees of infections](@ref trees) uses the same groups for who infected whom, and compares the three kinds of model.
 - [Petri nets](@ref petri-nets) adds them to a disease model written with AlgebraicPetri.
 - Full interface: [Public API](@ref public-api).
 - Problems and questions: open an issue on the [GitHub repository](https://github.com/EpiAware/ComposableStructure.jl).

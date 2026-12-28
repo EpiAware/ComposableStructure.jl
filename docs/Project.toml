@@ -2,10 +2,12 @@
 ADFixtures = "b87bc09d-0a16-4423-897c-131a2b313800"
 AlgebraOfGraphics = "cbdf2221-f076-402e-a563-3d30da359d67"
 CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
+CensoredDistributions = "b2eeebe4-5992-4301-9193-7ebc9f62c855"
 Chairmarks = "0ca39b1e-fe0b-4e98-acfc-b1656634c4de"
 ComposableFormulas = "a3e041cd-1912-4d1f-8f0b-838257b18f18"
 ComposableRecurrences = "4e7e49c6-d082-4112-9a58-49588f39a74b"
 ComposableStructure = "f40b6be3-dac9-4335-8960-feb8b6ef01b4"
+ComposedDistributions = "2f642b71-32a9-4f47-97c4-6deb7517f7a7"
 ConvolvedDistributions = "f5b942c9-bc5b-4664-8486-7f531bb06742"
 DataFramesMeta = "1313f7d8-7da2-5740-9ea0-a2ca25f37964"
 DifferentiationInterfaceTest = "a82114a7-5aa3-49a8-9643-716bb13727a3"
@@ -19,15 +21,18 @@ LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 Literate = "98b081ad-f1c9-55d3-8b20-4c87d4299306"
 LoweredDistributions = "8539b7eb-0b85-40d0-a8a6-65093c3d0137"
 OrdinaryDiffEqTsit5 = "b1df2697-797e-41e3-8120-5422d3b24e4a"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 ReproductionNumber = "97945c65-b3c0-46ba-a2f9-046b627fc8a2"
 Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
 StatsModels = "3eaba693-59b7-5ba5-a881-562e759f1c8d"
 
 [sources]
 ADFixtures = {path = "../test/ADFixtures"}
+CensoredDistributions = {rev = "c05107c36e96371145fae79d5e1a80f9e630520e", url = "https://github.com/EpiAware/CensoredDistributions.jl"}
 ComposableFormulas = {rev = "d50cdfa4df27d9a28e746c6357c09f7059e04879", url = "https://github.com/EpiAware/ComposableFormulas.jl"}
 ComposableRecurrences = {rev = "2ed6eeb3dcdf909adc8aef92b421497f111cdf48", url = "https://github.com/EpiAware/ComposableRecurrences.jl"}
 ComposableStructure = {path = ".."}
+ComposedDistributions = {rev = "af8f237b37f4ae99c6cb635e02eff19c3b8c31d8", url = "https://github.com/EpiAware/ComposedDistributions.jl"}
 ConvolvedDistributions = {rev = "50dd8aceaec2e9a1fd80be0920699bbb970940a7", url = "https://github.com/EpiAware/ConvolvedDistributions.jl"}
 EpiAwareADTools = {rev = "47c66224f70e08388ffecfef80064b6e1c9517c5", url = "https://github.com/EpiAware/EpiAwareADTools.jl"}
 EpiAwarePackageTools = {rev = "f0c0d3a398b7ee0f7f671c6525dd7221a3585f74", url = "https://github.com/EpiAware/EpiAwarePackageTools.jl"}
@@ -37,9 +42,11 @@ ReproductionNumber = {rev = "8a0301a4831c9a8d8531d9e946717243dcedf9b0", url = "h
 [compat]
 AlgebraOfGraphics = "0.13.2"
 CairoMakie = "0.15"
+CensoredDistributions = "0.3"
 Chairmarks = "1"
 ComposableFormulas = "0.1"
 ComposableRecurrences = "0.3"
+ComposedDistributions = "0.2"
 ConvolvedDistributions = "0.5"
 DataFramesMeta = "0.15"
 DifferentiationInterfaceTest = "0.9, 0.10, 0.11"
@@ -53,6 +60,7 @@ LinearAlgebra = "1"
 Literate = "2"
 LoweredDistributions = "0.2"
 OrdinaryDiffEqTsit5 = "1, 2"
+Random = "1"
 ReproductionNumber = "0.1"
 Statistics = "1"
 StatsModels = "0.7"

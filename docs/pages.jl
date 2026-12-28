@@ -34,6 +34,7 @@ pages = [
         "Groups and how they meet" => "tutorials/groups.md",
         "Mixing and movement" => "tutorials/mixing.md",
         "Compartments" => "tutorials/compartments.md",
+        "Trees of infections" => "tutorials/trees.md",
         "Petri nets" => "tutorials/petri-nets.md",
     ],
     "Reference" => [
