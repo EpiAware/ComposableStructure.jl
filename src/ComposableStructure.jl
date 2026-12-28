@@ -34,7 +34,7 @@ using DocStringExtensions: @template, DOCSTRING, EXPORTS, IMPORTS,
 # docstrings are defined (see src/docstrings.jl).
 include("docstrings.jl")
 
-export strata, contacts, mixing, movement, by_lag
+export strata, contacts, mixing, movement
 export move_rates, compartments, by_day, stratify
 public Strata
 

@@ -13,7 +13,7 @@
         contacts(people)
         contacts(people; work = 0.5)
         K = mixing(people, ones(length(people)))
-        by_lag(K, movement(people), [0.5, 0.5])
+        movement(people)
         compartments(K, stages, [1, 0]; moves = move_rates(people))
         by_day(people; infections = K)
         people.age

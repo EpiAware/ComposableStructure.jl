@@ -9,6 +9,7 @@
 # Here people work in both places, and children go to school in their own.
 
 using ComposableStructure, ComposableRecurrences, LinearAlgebra
+using ComposableRecurrences: Moving
 using DataFramesMeta, AlgebraOfGraphics, CairoMakie
 
 age = strata(
@@ -122,15 +123,17 @@ draw(
 # ## A renewal model in which people move
 #
 # Someone infected five days ago has had five days to move, and infects people from wherever they are by then.
-# `by_lag` works that out for each day since infection, and `Pairwise` passes it to the model.
+# `Moving` holds the generation time and where people are a day later, and moves everyone a step each day.
 
 flows = [("North" => "South") => p -> p.age == "Adult" ? 0.1 : 0.02]
 people = age * strata(
     :place => ["North", "South"];
     home = I, work = I, school = I, moves = flows
 )
-A = by_lag(mixing(people, R), movement(people), generation_time)
-moved = Recurrence(Pairwise(A))(1.0; history = start, stop = 40)
+K, P = mixing(people, R), movement(people)
+moved = Recurrence(Moving(generation_time, P); coupling = K)(
+    1.0; history = start, stop = 40
+)
 draw(
     data(DataFrame(by_day(people; infections = moved))) *
         mapping(
@@ -144,5 +147,38 @@ draw(
 #
 # The rates can be parameters too.
 # Give a move a rate of 1 and `movement(people; place = rate)` multiplies it.
+#
+# ## Reports by where people are now
+#
+# People can also move between infection and report.
+# `Moving` takes the delay in the same way, now with a `Convolution`, which starts at the day of infection.
+# `PerStratum` gives each group a delay of its own, and people keep the delay of the place they were infected in.
+# Here reports take 2 to 6 days in the north and 6 to 14 in the south.
+
+report_after(days, last) = [d in days ? 1 / length(days) : 0.0 for d in 0:last]
+north, south = report_after(2:6, 14), report_after(6:14, 14)
+delay = PerStratum(permutedims([north north south south]))
+follow = Convolution(Moving(delay, P))(moved; history = start)
+ignore = Convolution(delay)(moved; history = start)
+reports = DataFrame(by_day(people; follow, ignore))
+by_place = @combine(
+    groupby(reports, [:place, :day]),
+    :follow = sum(:follow), :ignore = sum(:ignore)
+)
+draw(
+    data(by_place) *
+        mapping(
+        :day => "Day", [:follow, :ignore] .=> "Reports";
+        color = :place => "Place",
+        col = dims(1) => renamer(["Where people are now", "Where infected"])
+    ) * visual(Lines, linewidth = 2);
+    figure = (; size = (800, 350))
+)
+
+# Counting people where they were infected puts too many reports in the north, as some have left by the time they are reported.
+#
+# Deaths work the same way, with the risk of death times the delay to it.
+#
+# ## Steps of time
 #
 # A model counts time in steps, and people move and infect within them, so shorter steps are closer to real time.
