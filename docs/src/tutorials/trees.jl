@@ -93,7 +93,7 @@ by_tree = [
         Iterators.flatten(t.individuals for t in trees)
     ) / length(trees)
         for g in eachindex(people), day in days
-]
+];
 
 # `lower` turns the tree into the renewal model it expects, with a row for each group.
 
@@ -103,7 +103,7 @@ using LoweredDistributions: Expectation
 model = lower(outbreak, Expectation)
 infections = model.birth(ones(4, 20); add = model.seeds(20))
 first_cases = 10 .* (eachindex(people) .== first_group)
-by_renewal = hcat(first_cases, cumsum(infections; dims = 2))
+by_renewal = hcat(first_cases, cumsum(infections; dims = 2));
 
 # `compartments` takes the same matrix and generation time, as in [Compartments](@ref compartments).
 
