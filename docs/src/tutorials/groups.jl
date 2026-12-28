@@ -4,6 +4,9 @@
 # It assumes you know what a contact matrix is.
 # The numbers are made up.
 #
+# LinearAlgebra comes with Julia and gives `I`.
+# [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) makes the tables, and [AlgebraOfGraphics](https://aog.makie.org/stable/) with [CairoMakie](https://docs.makie.org/stable/) the plots.
+#
 # ## One part at a time
 #
 # A part has a name, its levels, and a matrix for each setting in which people meet.
@@ -123,6 +126,7 @@ draw(
 #
 # The groups are a table, so [ComposableFormulas](https://github.com/EpiAware/ComposableFormulas.jl) can read them.
 # This formula gives a reproduction number R for each group from effects of age and place.
+# `@formula` comes from [StatsModels](https://juliastats.org/StatsModels.jl/stable/).
 
 using ComposableFormulas: effects
 using StatsModels

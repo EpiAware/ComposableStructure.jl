@@ -4,6 +4,9 @@
 # It assumes you have read [Groups and how they meet](@ref groups), and know that a renewal model gets new infections from earlier ones.
 # The numbers are made up.
 #
+# LinearAlgebra comes with Julia and gives `I`, and [ComposableRecurrences](https://composablerecurrences.epiaware.org/dev/) runs the renewal models.
+# [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) makes the tables, and [AlgebraOfGraphics](https://aog.makie.org/stable/) with [CairoMakie](https://docs.makie.org/stable/) the plots.
+#
 # ## Who infects whom
 #
 # Here people work in both places, and children go to school in their own.
@@ -31,7 +34,7 @@ K = mixing(people, R)
 
 # Each column adds up to that group's R.
 #
-# The matrix is the coupling of a `Recurrence` from [ComposableRecurrences](https://composablerecurrences.epiaware.org/dev/), which runs the model.
+# The matrix is the coupling of a `Recurrence` from ComposableRecurrences, which runs the model.
 # The generation time is the share of infections 1, 2, 3 and 4 days after infection.
 # The outbreak starts with 10 infected adults in the north.
 

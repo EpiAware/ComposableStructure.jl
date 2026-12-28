@@ -168,6 +168,8 @@ const LINKCHECK_IGNORE = Regex[]
 # README -> index.md link rewrites: `from => to` pairs applied line by line,
 # e.g. rewriting an absolute docs URL to an in-site `@ref`.
 const INDEX_REWRITES = Pair{String, String}[
+    # The home page draws this figure itself.
+    "![Contacts between each pair of groups](docs/src/assets/readme-contacts.png)" => "",
     "https://composablestructure.epiaware.org/dev/tutorials/mixing" => "@ref mixing",
     "https://composablestructure.epiaware.org/dev/tutorials/compartments" => "@ref compartments",
     "https://composablestructure.epiaware.org/dev/tutorials/" => "@ref tutorials",

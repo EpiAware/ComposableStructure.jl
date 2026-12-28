@@ -28,7 +28,7 @@ module ComposableStructure
 using LinearAlgebra: UniformScaling, I
 using PrecompileTools: @compile_workload, @setup_workload
 using DocStringExtensions: @template, DOCSTRING, EXPORTS, IMPORTS,
-    TYPEDEF, TYPEDFIELDS, TYPEDSIGNATURES
+    TYPEDEF, TYPEDSIGNATURES
 
 # Register the standard EpiAware docstring conventions before any
 # docstrings are defined (see src/docstrings.jl).
@@ -37,6 +37,8 @@ include("docstrings.jl")
 export strata, contacts, mixing, movement
 export move_rates, compartments, by_day, stratify
 public Strata
+# So that its docstring for groups is on the public page.
+public filter
 
 include("moves.jl")
 include("strata.jl")

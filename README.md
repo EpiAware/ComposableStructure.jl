@@ -37,6 +37,7 @@ The [tutorials](https://composablestructure.epiaware.org/dev/tutorials/) build u
 `strata` makes one part.
 Each keyword is a setting, with a column for each age a person can be and a row for each age they meet.
 The numbers here are made up.
+LinearAlgebra comes with Julia, and gives the `I` below.
 
 ```julia
 using ComposableStructure, LinearAlgebra
@@ -68,7 +69,7 @@ people = filter(p -> !(p.age == :old && p.place == :south), age * place)
 C = contacts(people)
 ```
 
-A map of the matrix, with [AlgebraOfGraphics](https://aog.makie.org/stable/), shows that places only meet through adults and older people at work:
+A map of the matrix, with [AlgebraOfGraphics](https://aog.makie.org/stable/) and [CairoMakie](https://docs.makie.org/stable/), shows that places only meet through adults and older people at work:
 
 ```julia
 using AlgebraOfGraphics, CairoMakie
@@ -86,6 +87,8 @@ draw(
 )
 ```
 
+![Contacts between each pair of groups](docs/src/assets/readme-contacts.png)
+
 `mixing` turns the contacts into infections.
 Its columns add up to R, the number of people that one infected person in each group infects.
 
@@ -102,6 +105,7 @@ The matrix is the coupling of a renewal model, such as `Recurrence` in Composabl
 
 - [ComposableFormulas.jl](https://github.com/EpiAware/ComposableFormulas.jl) turns a formula over the table of groups into a number for each group.
 - [ComposableRecurrences.jl](https://composablerecurrences.epiaware.org/dev/) runs renewal models, which take the infections between groups as their coupling.
+- [ComposedDistributions.jl](https://composeddistributions.epiaware.org/dev/) builds trees of who infected whom, which take the infections between groups as their `groups`.
 - [LoweredDistributions.jl](https://lowereddistributions.epiaware.org/dev/) turns a delay into the stages of a compartment model.
 - [ReproductionNumber.jl](https://github.com/EpiAware/ReproductionNumber.jl) gives R for the whole population from the matrices of `compartments`.
 - [AlgebraicPetri.jl](https://algebraicjulia.github.io/AlgebraicPetri.jl/dev/) multiplies whole disease models by population structure, and is where the idea of a product of parts comes from.
