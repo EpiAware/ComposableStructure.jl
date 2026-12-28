@@ -21,7 +21,7 @@ ReverseDiff = "37e2e3b7-166d-5795-8a7a-e32c996b4267"
 [sources]
 ComposableRecurrences = {rev = "2ed6eeb3dcdf909adc8aef92b421497f111cdf48", url = "https://github.com/EpiAware/ComposableRecurrences.jl"}
 ComposableStructure = {path = "../.."}
-ComposedDistributions = {rev = "af8f237b37f4ae99c6cb635e02eff19c3b8c31d8", url = "https://github.com/EpiAware/ComposedDistributions.jl"}
+ComposedDistributions = {rev = "e7ace92f6ef527dc8e96ed75606128d5bdf3c015", url = "https://github.com/EpiAware/ComposedDistributions.jl"}
 
 [compat]
 ADTypes = "1"

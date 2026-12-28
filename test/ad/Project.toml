@@ -21,7 +21,7 @@ Wren = "bcabdda7-19af-429b-97ac-a6b557ca0f6c"
 ADFixtures = {path = "../ADFixtures"}
 ComposableRecurrences = {rev = "2ed6eeb3dcdf909adc8aef92b421497f111cdf48", url = "https://github.com/EpiAware/ComposableRecurrences.jl"}
 ComposableStructure = {path = "../.."}
-ComposedDistributions = {rev = "af8f237b37f4ae99c6cb635e02eff19c3b8c31d8", url = "https://github.com/EpiAware/ComposedDistributions.jl"}
+ComposedDistributions = {rev = "e7ace92f6ef527dc8e96ed75606128d5bdf3c015", url = "https://github.com/EpiAware/ComposedDistributions.jl"}
 EpiAwarePackageTools = {rev = "f0c0d3a398b7ee0f7f671c6525dd7221a3585f74", url = "https://github.com/EpiAware/EpiAwarePackageTools.jl"}
 
 [compat]
