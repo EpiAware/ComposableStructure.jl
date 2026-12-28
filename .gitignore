@@ -28,6 +28,7 @@ docs/src/tutorials/compartments.md
 docs/src/tutorials/groups.md
 docs/src/tutorials/mixing.md
 docs/src/tutorials/petri-nets.md
+docs/src/tutorials/trees.md
 docs/src/benchmarks/over-time.md
 docs/src/benchmarks/ad-comparison.md
 # The performance-history page's Plots.jl chart is regenerated on

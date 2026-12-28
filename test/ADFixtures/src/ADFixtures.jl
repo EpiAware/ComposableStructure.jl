@@ -15,7 +15,10 @@ using ComposableRecurrences: Convolution, Moving, PerStratum, Recurrence,
     TimeVarying
 using ComposableStructure: compartments, contacts, mixing, move_rates,
     movement, strata
+using ComposedDistributions: branching, group_records, varying
+using Distributions: Gamma, NegativeBinomial, logpdf
 using LinearAlgebra: I
+using Random: Xoshiro
 
 export scenarios, backends, broken_scenario_names,
     backend_broken_scenarios, backend_skip_scenarios, reference_skip_scenarios
@@ -113,6 +116,38 @@ function reports(x)
     return sum(@. 3 * log(y) - y)
 end
 
+# Who infected whom, with R by group, the scales of two settings, how much the
+# number infected varies and the delays all in `x`.
+function tree_law(x)
+    k, shape = exp(x[8]), exp(x[9])
+    onset(g) = Gamma(3.0, PEOPLE[g].age == :child ? exp(x[10]) : exp(x[11]))
+    return branching(
+        R -> NegativeBinomial(k, k / (k + R)),
+        varying(onset; covariate = :group), Gamma(shape, 2.5);
+        groups = mixing(
+            PEOPLE, exp.(x[1:5]); work = exp(x[6]), school = exp(x[7])
+        ),
+        start = 2, seeds = [0.0, 0.0, 0.0]
+    )
+end
+# A tree with every group in it, and with the group of some people not known.
+# It is read once, as in a fit.
+const TREE = let
+    tree = first(
+        t for t in (
+                rand(Xoshiro(s), tree_law(zeros(11)); max_time = 15.0)
+                for s in 1:1000
+            ) if length(unique(c.group for c in t.individuals)) == 5 &&
+            length(t.individuals) < 30
+    )
+    individuals = [
+        merge(c, (; group = c.id % 3 == 0 ? missing : c.group))
+            for c in tree.individuals
+    ]
+    group_records(tree_law(zeros(11)), [merge(tree, (; individuals))])
+end
+tree_score(x) = logpdf(tree_law(x), TREE)
+
 "The scenarios as `(; name, f, x)`."
 function problems()
     start(n) = [0.3 * (-1)^i * i / 4 for i in 1:n]
@@ -124,6 +159,7 @@ function problems()
         (name = "contacts by day", f = coupling_by_day, x = start(3)),
         (name = "reports with movement", f = reports, x = start(10) ./ 3),
         (name = "compartments", f = stages, x = start(11) ./ 3),
+        (name = "a tree of infections", f = tree_score, x = start(11) ./ 3),
     ]
 end
 
