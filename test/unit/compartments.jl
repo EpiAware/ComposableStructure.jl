@@ -97,3 +97,19 @@ end
     @test_throws "already has a column `age`" by_day(people; age = y)
     @test_throws "such as `infections = y`" by_day(people)
 end
+
+@testitem "a table of groups and days, with no contacts or values" begin
+    people = filter(
+        p -> !(p.age == 65 && p.zone == :s),
+        strata(:age => [65, 0, 18]) * strata(:zone => [:n, :s])
+    )
+    table = @inferred by_day(people, 3:6)
+    @test table == [(; people[g]..., day) for day in 3:6 for g in 1:5]
+    # A number for each row goes back to a row for each group.
+    number(r) = 100 * r.day + findfirst(==((; r.age, r.zone)), people)
+    expected = [100 * day + g for g in 1:5, day in 3:6]
+    @test reshape(number.(table), 5, :) == expected
+    @test_throws "such as `by_day(people, 1:40)`" by_day(people)
+    @test_throws "as a list, such as `1:40`" by_day(people, 40)
+    @test_throws "a part called `day`" by_day(strata(:day => 1:3), 1:3)
+end

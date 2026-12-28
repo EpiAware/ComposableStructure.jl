@@ -3,11 +3,15 @@ A table with a row for each group and day, from matrices with a row for each
 group and a column for each day.
 
 It is a vector of named tuples, so `DataFrame` and plotting packages read it.
+The groups change fastest, in the order of `people`.
+
+Without matrices, `by_day(people, days)` has the groups and days alone, which
+is the table a formula needs for a number by group and day.
 
 # Arguments
 - `people`: the groups, from [`strata`](@ref).
-- `days`: the day of each column.
-  Without it they are numbered from 1.
+- `days`: the day of each column, such as `1:40`.
+  Without it the columns of the matrices are numbered from 1.
 
 # Keyword Arguments
 - `values`: the matrices, each named as its column of the table, such as
@@ -28,17 +32,27 @@ by_day(place; infections = [1 2 4; 0 1 1])[1:3]
  (place = :south, day = 1, infections = 0)
  (place = :north, day = 2, infections = 2)
 ```
+
+The groups and days alone:
+
+```jldoctest
+using ComposableStructure
+
+place = strata(:place => [:north, :south])
+by_day(place, 1:2)
+
+# output
+
+4-element Vector{@NamedTuple{place::Symbol, day::Int64}}:
+ (place = :north, day = 1)
+ (place = :south, day = 1)
+ (place = :north, day = 2)
+ (place = :south, day = 2)
+```
 """
 function by_day(people::Strata, days = nothing; values...)
     columns = NamedTuple(values)
-    isempty(columns) && throw(
-        ArgumentError(
-            "give a matrix for each column of the table, such as " *
-                "`infections = y`"
-        )
-    )
-    n = size(first(columns), 2)
-    column_days = days === nothing ? Base.OneTo(n) : days
+    column_days = _days_of(days, columns)
     _check_by_day(columns, people, column_days)
     return [
         merge(people[g], (; day), map(y -> y[g, d], columns))
@@ -46,7 +60,29 @@ function by_day(people::Strata, days = nothing; values...)
     ]
 end
 
+_days_of(days, columns) = days
+_days_of(::Nothing, columns) = Base.OneTo(size(first(columns), 2))
+function _days_of(::Nothing, ::NamedTuple{()})
+    throw(
+        ArgumentError(
+            "give the days, such as `by_day(people, 1:40)`, or a matrix for " *
+                "each column of the table, such as `infections = y`"
+        )
+    )
+end
+function _days_of(day::Real, columns)
+    throw(
+        ArgumentError("give the days as a list, such as `1:$day`, got `$day`")
+    )
+end
+
 function _check_by_day(columns, people, days)
+    :day in _names(people) && throw(
+        ArgumentError(
+            "the groups already have a part called `day`; leave it out, as " *
+                "`by_day` adds the days"
+        )
+    )
     wanted = (length(people), length(days))
     for (name, y) in pairs(columns)
         y isa AbstractMatrix && size(y) == wanted || throw(

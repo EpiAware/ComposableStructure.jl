@@ -36,6 +36,11 @@ place = strata(
 
 people = age * place
 
+# The number of a group is its row in the table `DataFrame(people)`.
+# `findfirst` gives it, with the parts in the order they were multiplied.
+
+findfirst(==((age = "Old", place = "North")), people)
+
 # To see one setting, give the others a scale of 0.
 
 groups = ["$(p.age), $(p.place)" for p in people]
