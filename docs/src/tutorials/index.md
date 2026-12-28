@@ -44,6 +44,8 @@ A child in the north meets 6 children, and 0.9 of those contacts are in the nort
 | how fast people move, for a model in compartments | `move_rates(people)` |
 | R for the whole population | `compartments(K, S, start, infectious)`, then ReproductionNumber |
 | a table by group and day | `by_day(people; infections)` |
+| the groups and days alone, for a formula | `by_day(people, 1:40)` |
+| the number of a group | `findfirst(==((age = :child, place = :south)), people)` |
 
 `Recurrence`, `Convolution` and `Moving` come from [ComposableRecurrences](https://composablerecurrences.epiaware.org/dev/), and `branching` from [ComposedDistributions](https://composeddistributions.epiaware.org/dev/).
 In every matrix a column is the person and a row is who they meet, whom they infect or where they go.

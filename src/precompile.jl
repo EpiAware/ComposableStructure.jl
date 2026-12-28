@@ -16,6 +16,7 @@
         movement(people)
         compartments(K, stages, [1, 0]; moves = move_rates(people))
         by_day(people; infections = K)
+        by_day(people, 1:2)
         people.age
         sprint(show, people)
     end
