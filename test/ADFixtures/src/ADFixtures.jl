@@ -11,8 +11,9 @@ using ADTypes: AutoForwardDiff, AutoReverseDiff, AutoEnzyme, AutoMooncake,
 using DifferentiationInterface: DifferentiationInterface
 import DifferentiationInterfaceTest as DIT
 import ForwardDiff, ReverseDiff, Enzyme, Mooncake
-using ComposableRecurrences: Pairwise, Recurrence, TimeVarying
-using ComposableStructure: by_lag, compartments, contacts, mixing, move_rates,
+using ComposableRecurrences: Convolution, Moving, PerStratum, Recurrence,
+    TimeVarying
+using ComposableStructure: compartments, contacts, mixing, move_rates,
     movement, strata
 using LinearAlgebra: I
 
@@ -58,6 +59,7 @@ const MOVING = strata(
 )
 const MOVERS = filter(p -> !(p.age == :old && p.place == :south), AGE * MOVING)
 const HISTORY = [1.0 2.0; 0.5 1.0; 0.1 0.2; 0.0 1.0; 0.3 0.4]
+const INFECTIONS = [1.0 + mod(3g + 2t, 5) for g in 1:5, t in 1:6]
 softmax(x) = exp.(x) ./ sum(exp, x)
 
 # A renewal model with R by group, the scale of a setting, the rates of moving
@@ -65,16 +67,16 @@ softmax(x) = exp.(x) ./ sum(exp, x)
 function renewal(x)
     K = mixing(MOVERS, exp.(x[1:5]); work = exp(x[6]), school = exp(x[7]))
     P = movement(MOVERS; place = exp.(x[8:9]))
-    A = by_lag(K, P, softmax(x[10:12]))
-    y = Recurrence(Pairwise(A))(1.0; history = HISTORY, stop = 8)
+    w = Moving(softmax(x[10:12]), P)
+    y = Recurrence(w; coupling = K)(1.0; history = HISTORY, stop = 8)
     return sum(@. 3 * log(y) - y)
 end
 
 # R, and the scale of a setting, for each day.
 function renewal_by_day(x)
     K = mixing(MOVERS, exp.(reshape(x[1:20], 5, 4)); school = exp.(x[21:24]))
-    A = by_lag(K, movement(MOVERS; place = exp(x[25])), [0.2, 0.5, 0.3])
-    model = Recurrence(TimeVarying(Pairwise(A)))
+    w = Moving([0.2, 0.5, 0.3], movement(MOVERS; place = exp(x[25])))
+    model = Recurrence(w; coupling = TimeVarying(K))
     y = model(1.0; history = HISTORY, stop = 4)
     return sum(@. 3 * log(y) - y)
 end
@@ -107,12 +109,8 @@ end
 function reports(x)
     P = movement(MOVERS; place = exp.(x[1:2]))
     delay = exp.(x[6:10]) .* permutedims(softmax(x[3:5]))
-    B = by_lag(P, delay)
-    total = zero(eltype(B))
-    for lag in axes(B, 3), h in axes(B, 2), g in axes(B, 1)
-        total += g * lag * B[g, h, lag]^2
-    end
-    return total
+    y = Convolution(Moving(PerStratum(delay), P))(INFECTIONS)
+    return sum(@. 3 * log(y) - y)
 end
 
 "The scenarios as `(; name, f, x)`."

@@ -38,10 +38,13 @@ A child in the north meets 6 children, and 0.9 of those contacts are in the nort
 | who infects whom, when you know R | `mixing(people, R)` |
 | who infects whom, when you know the chance per contact | `chance .* contacts(people)` |
 | where people are after some days | `movement(people, days)` |
+| infections when people move after infection | `Recurrence(Moving(w, movement(people)); coupling = K)` |
+| reports by where people are now | `Convolution(Moving(delay, movement(people)))` |
 | how fast people move, for a model in compartments | `move_rates(people)` |
 | R for the whole population | `compartments(K, S, start, infectious)`, then ReproductionNumber |
 | a table by group and day | `by_day(people; infections)` |
 
+`Recurrence`, `Convolution` and `Moving` come from [ComposableRecurrences](https://composablerecurrences.epiaware.org/dev/).
 In every matrix a column is the person and a row is who they meet, whom they infect or where they go.
 
 ## Where to go next

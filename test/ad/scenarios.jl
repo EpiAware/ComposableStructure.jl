@@ -109,7 +109,8 @@ end
 @testmodule FreshProcess begin
     function gradient_is_right(backend)
         script = """
-        using ComposableStructure, ADTypes
+        using ComposableRecurrences, ComposableStructure, ADTypes
+        using ComposableRecurrences: Moving
         using ForwardDiff, Mooncake, ReverseDiff
         using DifferentiationInterface: gradient
         using Enzyme: Enzyme
@@ -121,7 +122,8 @@ end
         function loss(x)
             K = mixing(people, x[1:4]; home = exp(x[5]), work = x[6])
             P = movement(people; place = x[7:8])
-            return sum(abs2, by_lag(K, P, [0.4, 0.6]) .+ x[6])
+            model = Recurrence(Moving([0.4, 0.6], P); coupling = K)
+            return sum(abs2, model(1.0; history = ones(4, 2), stop = 3))
         end
         x = [1.2, 0.7, 1.5, 0.9, 0.2, 0.7, 0.1, 0.3]
         h = 1.0e-6
