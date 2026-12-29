@@ -4,8 +4,8 @@
 # It assumes you have read [Groups and how they meet](@ref groups), and know that a renewal model gets new infections from earlier ones.
 # The numbers are made up.
 #
-# LinearAlgebra comes with Julia and gives `I`, and [ComposableRecurrences](https://composablerecurrences.epiaware.org/dev/) runs the renewal models.
-# [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) makes the tables, and [AlgebraOfGraphics](https://aog.makie.org/stable/) with [CairoMakie](https://docs.makie.org/stable/) the plots.
+# The example below also uses LinearAlgebra, [ComposableRecurrences](https://composablerecurrences.epiaware.org/dev/), ComposableFormulas, StatsModels, [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/), [AlgebraOfGraphics](https://aog.makie.org/stable/), and [CairoMakie](https://docs.makie.org/stable/).
+# LinearAlgebra comes with Julia and gives `I`.
 # [Set up](@ref setup) shows how to get them.
 #
 # ## Who infects whom

@@ -27,7 +27,7 @@ With Julia 1.12 or later:
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/EpiAware/ComposableStructure.jl")
+Pkg.add("ComposableStructure")
 ```
 
 ## Getting started
@@ -37,7 +37,8 @@ The [tutorials](https://composablestructure.epiaware.org/dev/tutorials/) build u
 `strata` makes one part.
 Each keyword is a setting, with a column for each age a person can be and a row for each age they meet.
 The numbers here are made up.
-LinearAlgebra comes with Julia, and gives the `I` below.
+The example below also uses LinearAlgebra, AlgebraOfGraphics, and CairoMakie.
+LinearAlgebra comes with Julia, and gives `I`.
 
 ```julia
 using ComposableStructure, LinearAlgebra
