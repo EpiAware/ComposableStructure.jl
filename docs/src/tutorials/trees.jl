@@ -206,3 +206,35 @@ draw(
 # With some groups missing the curve is flatter, so the tree says a little less about contacts at work.
 #
 # A fit scores the same tree many times, so read it once with `data = ComposedDistributions.group_records(outbreak, [seen])` and score `data` in its place.
+#
+# ## Everyone, infected or not
+#
+# A study of who gets infected also needs the people who never were.
+# `by_person` takes the number of people in each group and the cases, and gives a row for each person, with `missing` for what never happened.
+# The tree takes no account of these numbers, so this suits groups with many more people than cases.
+
+sizes = [250, 400, 100, 250]
+everyone = DataFrame(by_person(people, sizes, longer.individuals))
+last(select(everyone, :id, :parent, :birth_time, :age, :place, :group), 3)
+
+# A study leaves out the first cases, as nobody in it infected them.
+# They have no `parent`, but neither do people who were never infected, so a first case is one with a day of infection and no `parent`.
+
+everyone.first_case = .!ismissing.(everyone.birth_time) .&
+    ismissing.(everyone.parent)
+at_risk = @subset(everyone, .!:first_case)
+infected_by(times, day) = mean(t -> !ismissing(t) && t <= day, times)
+shares = @combine(
+    groupby(at_risk, [:age, :place]), :day = 0:40,
+    :share = [infected_by(:birth_time, day) for day in 0:40]
+)
+draw(
+    data(shares) *
+        mapping(
+        :day => "Day", :share => "Share infected so far";
+        color = :age => "Age", col = :place
+    ) * visual(Stairs; step = :post, linewidth = 2)
+)
+
+# By day 40 about a third of the children in the north have been infected, twice the share of adults there.
+# The cases alone could not say so, as they leave out everyone who was not infected.
