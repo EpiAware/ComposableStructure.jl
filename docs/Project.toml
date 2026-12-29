@@ -29,7 +29,7 @@ StatsModels = "3eaba693-59b7-5ba5-a881-562e759f1c8d"
 [sources]
 ADFixtures = {path = "../test/ADFixtures"}
 CensoredDistributions = {rev = "c05107c36e96371145fae79d5e1a80f9e630520e", url = "https://github.com/EpiAware/CensoredDistributions.jl"}
-ComposableFormulas = {rev = "d50cdfa4df27d9a28e746c6357c09f7059e04879", url = "https://github.com/EpiAware/ComposableFormulas.jl"}
+ComposableFormulas = {rev = "be48c36150eca46a8312d25b03f829e88e74f45e", url = "https://github.com/EpiAware/ComposableFormulas.jl"}
 ComposableRecurrences = {rev = "2ed6eeb3dcdf909adc8aef92b421497f111cdf48", url = "https://github.com/EpiAware/ComposableRecurrences.jl"}
 ComposableStructure = {path = ".."}
 ComposedDistributions = {rev = "e7ace92f6ef527dc8e96ed75606128d5bdf3c015", url = "https://github.com/EpiAware/ComposedDistributions.jl"}
