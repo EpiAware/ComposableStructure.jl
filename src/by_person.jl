@@ -23,16 +23,16 @@ using ComposableStructure
 
 arm = strata(:arm => ["control", "vaccine"])
 cases = [(group = 1, day = 3), (group = 2, day = 5)]
-by_person(arm, [2, 3], cases)
+everyone = by_person(arm, [2, 3], cases)
+foreach(person -> println(values(person)), everyone)
 
 # output
 
-5-element Vector{@NamedTuple{arm::String, group::Int64, day::Union{Missing, Int64}}}:
- (arm = "control", group = 1, day = 3)
- (arm = "vaccine", group = 2, day = 5)
- (arm = "control", group = 1, day = missing)
- (arm = "vaccine", group = 2, day = missing)
- (arm = "vaccine", group = 2, day = missing)
+("control", 1, 3)
+("vaccine", 2, 5)
+("control", 1, missing)
+("vaccine", 2, missing)
+("vaccine", 2, missing)
 ```
 
 # See also
@@ -111,8 +111,8 @@ function _check_case_columns(people, names)
     :group in names || throw(
         ArgumentError(
             "each case needs a `group`, the number of its group in the order " *
-                "of `collect(people)`; `findfirst(==((; age, place)), people)` " *
-                "gives it from the levels"
+                "of `collect(people)`, which " *
+                "`findfirst(==((; age, place)), people)` finds from the levels"
         )
     )
     both = filter(in(_names(people)), names)
@@ -141,7 +141,7 @@ function _check_sizes(people, sizes, never)
     g === nothing || throw(
         ArgumentError(
             "group $g, $(people[g]), has $(Int(sizes[g]) - never[g]) cases " *
-                "and only $(Int(sizes[g])) people"
+                "and a size of $(Int(sizes[g]))"
         )
     )
     return nothing

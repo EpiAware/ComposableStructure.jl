@@ -43,7 +43,7 @@ end
 @testitem "a table of everyone needs sizes and groups that agree" begin
     people = strata(:age => [:a, :b])
     cases = [(; group = 1), (; group = 1)]
-    @test_throws "has 2 cases and only 1 people" by_person(people, [1, 5], cases)
+    @test_throws "has 2 cases and a size of 1" by_person(people, [1, 5], cases)
     @test_throws "3 numbers for 2 groups" by_person(people, [1, 2, 3], cases)
     @test_throws "whole number" by_person(people, [2.5, 1], cases)
     @test_throws "whole number" by_person(people, [2, -1], cases)
