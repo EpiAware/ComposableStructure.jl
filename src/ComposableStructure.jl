@@ -35,7 +35,7 @@ using DocStringExtensions: @template, DOCSTRING, EXPORTS, IMPORTS,
 include("docstrings.jl")
 
 export strata, contacts, mixing, movement
-export move_rates, compartments, by_day, stratify
+export move_rates, compartments, by_day, by_person, stratify
 public Strata
 # So that its docstring for groups is on the public page.
 public filter
@@ -47,6 +47,7 @@ include("mixing.jl")
 include("movement.jl")
 include("compartments.jl")
 include("by_day.jl")
+include("by_person.jl")
 include("stratify.jl")
 include("show.jl")
 include("precompile.jl")
