@@ -77,7 +77,7 @@ draw(
 )
 ```
 
-![](ezrvczu.png){width=600px height=450px}
+![](xzzdbsa.png){width=600px height=450px}
 
 The south follows the north, as only adults at work carry infection between them.
 
@@ -109,9 +109,56 @@ draw(
 )
 ```
 
-![](weexipx.png){width=600px height=450px}
+![](unrpuaw.png){width=600px height=450px}
 
 Infections in children fall when schools close, and grow again when they open. With half the contacts at school, closing them matters less.
+
+## R from a formula
+
+R can also depend on age, place and day, and change over time. [ComposableFormulas](https://github.com/EpiAware/ComposableFormulas.jl) works it out from a formula, written with `@formula` from [StatsModels](https://juliastats.org/StatsModels.jl/stable/). It reads a table with a row for each group and day, which `by_day` gives. `by = (people, :day)` asks for a matrix with a row for each group and a column for each day, in the order that `mixing` takes.
+
+```julia
+using ComposableFormulas: effects
+using StatsModels
+
+R_by_day = effects(
+    @formula(log(R) ~ 1 + age + place * day), by_day(people, 1:40);
+    by = (people, :day)
+)
+coefnames(R_by_day).fixed
+```
+
+```ansi
+5-element Vector{String}:
+ "(Intercept)"
+ "age: Adult"
+ "place: South"
+ "day"
+ "place: South & day"
+```
+
+These are the names of the parameters, which a fit would estimate. Here R starts near 1.8 for children in the north, is a quarter lower for adults, and falls by 3% a day in the north and 1% in the south.
+
+```julia
+θ = (; fixed = [log(1.8), log(0.75), 0.0, -0.03, 0.02])
+changing = Recurrence(
+    generation_time; coupling = TimeVarying(mixing(people, R_by_day(θ)))
+)(1.0; history = start, stop = 40)
+runs = DataFrame(by_day(people; R = R_by_day(θ), infections = changing))
+draw(
+    data(runs) *
+        mapping(
+        :day => "Day", [:R, :infections] .=> "";
+        color = :age => "Age", col = :place,
+        row = dims(1) => renamer(["R", "Infections"])
+    ) * visual(Lines, linewidth = 2);
+    facet = (; linkyaxes = :minimal)
+)
+```
+
+![](xcfmmrh.png){width=600px height=450px}
+
+In the north infections fall as R goes below 1, while in the south they keep growing.
 
 ## Visiting and moving
 
@@ -146,7 +193,7 @@ draw(
 )
 ```
 
-![](aozxafg.png){width=600px height=450px}
+![](vaxpoga.png){width=600px height=450px}
 
 For visitors the share is the same every day, and for movers it grows with the time they have had to move.
 
@@ -173,7 +220,7 @@ draw(
 )
 ```
 
-![](etqlhsm.png){width=600px height=450px}
+![](lslzbhq.png){width=600px height=450px}
 
 People only meet within a place, so the first infections in the south come from people who moved there. The south overtakes the north, as nobody moves back.
 
@@ -205,7 +252,7 @@ draw(
 )
 ```
 
-![](fegoozf.png){width=800px height=350px}
+![](abptzlh.png){width=800px height=350px}
 
 Counting people where they were infected puts too many reports in the north, as some have left by the time they are reported.
 
