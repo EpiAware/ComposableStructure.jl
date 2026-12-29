@@ -4,9 +4,8 @@
 # It assumes you have read [Mixing and movement](@ref mixing).
 # The numbers are made up.
 #
-# [ComposedDistributions](https://composeddistributions.epiaware.org/dev/) builds the trees from the delays of [Distributions](https://juliastats.org/Distributions.jl/stable/).
+# The example below also uses LinearAlgebra, Random, [ComposedDistributions](https://composeddistributions.epiaware.org/dev/), [Distributions](https://juliastats.org/Distributions.jl/stable/), CensoredDistributions, [ComposableRecurrences](https://composablerecurrences.epiaware.org/dev/), LoweredDistributions, OrdinaryDiffEqTsit5, [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/), [AlgebraOfGraphics](https://aog.makie.org/stable/), and [CairoMakie](https://docs.makie.org/stable/).
 # LinearAlgebra and Random come with Julia.
-# [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) makes the tables, and [AlgebraOfGraphics](https://aog.makie.org/stable/) with [CairoMakie](https://docs.makie.org/stable/) the plots.
 # [Set up](@ref setup) shows how to get them.
 #
 # ## One set of groups

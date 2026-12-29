@@ -4,8 +4,8 @@
 # It assumes you have read [Mixing and movement](@ref mixing), and know what an SEIR model is.
 # The numbers are made up.
 #
+# The example below also uses LinearAlgebra, OrdinaryDiffEqTsit5, ReproductionNumber, [Distributions](https://juliastats.org/Distributions.jl/stable/), LoweredDistributions, [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/), [AlgebraOfGraphics](https://aog.makie.org/stable/), and [CairoMakie](https://docs.makie.org/stable/).
 # LinearAlgebra comes with Julia and gives `I`.
-# [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) makes the tables, and [AlgebraOfGraphics](https://aog.makie.org/stable/) with [CairoMakie](https://docs.makie.org/stable/) the plots.
 # [Set up](@ref setup) shows how to get them.
 #
 # ## Two matrices

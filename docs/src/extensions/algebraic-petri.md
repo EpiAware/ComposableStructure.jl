@@ -4,6 +4,7 @@
 
 It adds groups to a disease written as a Petri net, joined by infections and moves.
 Here a disease with three states spreads in two places.
+The example below also uses AlgebraicPetri.
 
 ```julia
 using ComposableStructure, AlgebraicPetri

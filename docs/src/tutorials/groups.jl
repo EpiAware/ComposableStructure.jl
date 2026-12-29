@@ -4,8 +4,8 @@
 # It assumes you know what a contact matrix is.
 # The numbers are made up.
 #
+# The example below also uses LinearAlgebra, ComposableFormulas, StatsModels, [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/), [AlgebraOfGraphics](https://aog.makie.org/stable/), and [CairoMakie](https://docs.makie.org/stable/).
 # LinearAlgebra comes with Julia and gives `I`.
-# [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) makes the tables, and [AlgebraOfGraphics](https://aog.makie.org/stable/) with [CairoMakie](https://docs.makie.org/stable/) the plots.
 # [Set up](@ref setup) shows how to get them.
 #
 # ## One part at a time

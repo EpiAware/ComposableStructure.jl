@@ -3,6 +3,7 @@
 `ComposableStructureLoweredDistributionsExt` is loaded automatically when LoweredDistributions is available alongside ComposableStructure.
 
 It lets [`compartments`](@ref) take its stages from a delay, as [Compartments](@ref compartments) shows.
+The example below also uses Distributions, and LoweredDistributions.
 
 ```@example lowered
 using ComposableStructure, Distributions, LoweredDistributions

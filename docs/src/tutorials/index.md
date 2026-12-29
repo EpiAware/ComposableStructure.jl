@@ -5,17 +5,13 @@ It assumes you can load a table in Julia, and know what a contact matrix is.
 
 ## [Set up](@id setup)
 
-Each page names the packages it loads.
-The docs environment of the repository has them, at versions that work together:
-
-```sh
-git clone https://github.com/EpiAware/ComposableStructure.jl
-cd ComposableStructure.jl
-julia --project=docs -e 'using Pkg; Pkg.instantiate()'
-julia --project=docs
+```julia
+using Pkg
+Pkg.add("ComposableStructure")
 ```
 
-AlgebraicPetri can't be installed beside the others, so for [Petri nets](@ref petri-nets) use `--project=docs/environments/algebraic-petri` in place of `--project=docs`.
+Each page names the other packages it uses, and `Pkg.add` gets them in the same way.
+AlgebraicPetri can't be installed beside the others, so make a new environment for [Petri nets](@ref petri-nets).
 
 ## A first example
 
@@ -31,7 +27,7 @@ people = age * place
 ```
 
 The groups are a table, with a column for each part.
-[DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) loads `DataFrame`, which prints it.
+The example below also uses [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/), which loads `DataFrame` to print it.
 
 ```@example first
 using DataFramesMeta
