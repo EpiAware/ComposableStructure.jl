@@ -4,6 +4,11 @@
 # It assumes you have read [Mixing and movement](@ref mixing).
 # The numbers are made up.
 #
+# [ComposedDistributions](https://composeddistributions.epiaware.org/dev/) builds the trees from the delays of [Distributions](https://juliastats.org/Distributions.jl/stable/).
+# LinearAlgebra and Random come with Julia.
+# [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) makes the tables, and [AlgebraOfGraphics](https://aog.makie.org/stable/) with [CairoMakie](https://docs.makie.org/stable/) the plots.
+# [Set up](@ref setup) shows how to get them.
+#
 # ## One set of groups
 #
 # People have an age and a place, and meet at home, at work and at school.
@@ -28,7 +33,7 @@ K = mixing(people, R)
 
 # ## A tree
 #
-# `branching` from [ComposedDistributions](https://composeddistributions.epiaware.org/dev/) is a model of who infects whom, and takes the matrix as its `groups`.
+# `branching` from ComposedDistributions is a model of who infects whom, and takes the matrix as its `groups`.
 # Each person infects a number of others drawn from a `Poisson` with the R of their group, and the column of the matrix says which groups those are in.
 #
 # The tree numbers the groups in the order of `people`, so `people[g]` is the age and place of group `g`.
@@ -96,6 +101,7 @@ by_tree = [
 ];
 
 # `lower` turns the tree into the renewal model it expects, with a row for each group.
+# It comes from [LoweredDistributions](https://lowereddistributions.epiaware.org/dev/), and uses [ComposableRecurrences](https://composablerecurrences.epiaware.org/dev/) for the model and [CensoredDistributions](https://github.com/EpiAware/CensoredDistributions.jl) for the share of a delay on each day.
 
 using CensoredDistributions, ComposableRecurrences, LoweredDistributions
 using LoweredDistributions: Expectation
@@ -106,6 +112,7 @@ first_cases = 10 .* (eachindex(people) .== first_group)
 by_renewal = hcat(first_cases, cumsum(infections; dims = 2));
 
 # `compartments` takes the same matrix and generation time, as in [Compartments](@ref compartments).
+# [OrdinaryDiffEqTsit5](https://docs.sciml.ai/OrdinaryDiffEq/stable/) solves the equations.
 
 using OrdinaryDiffEqTsit5
 

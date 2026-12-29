@@ -60,30 +60,6 @@ function ComposableStructure.stratify(
     )
 end
 
-@doc raw"""
-The matrices of a disease model from AlgebraicPetri with groups, for R while
-few people have been infected.
-
-It takes the arguments of [`stratify`](@ref), so R is that of the same model.
-
-# Arguments
-- `disease`: a labelled Petri net from AlgebraicPetri.
-- `people`: the groups.
-- `K`: the infections between groups.
-- `infected`: the states of infected people who can still infect, now or later,
-  such as `[:E, :I]`.
-
-# Keyword Arguments
-- `rates`: the rate of each transition of `disease`, by name.
-- `moves`: the rates of moving, or `nothing`.
-- `stay`: the states in which nobody moves.
-
-# Examples
-
-```julia
-F, V = compartments(sir, place, mixing(place, 2), [:I]; rates)
-```
-"""
 function ComposableStructure.compartments(
         disease::AbstractLabelledPetriNet, people::Strata,
         K::AbstractMatrix{<:Real}, infected;

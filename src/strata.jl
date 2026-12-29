@@ -10,9 +10,8 @@ moves, and `filter` keeps those of some groups.
 Anything else that makes a new vector, such as `collect(people)` or
 `people[1:2]`, gives the rows alone.
 
-Inside are the `levels` of each part, the `cells`, which say the level of each
-part that every group has, the matrices of each part, in `settings` for the
-settings it names and in `default` for the others, and its `moves`.
+Internal: `levels`, `cells`, `settings`, `default` and `moves` hold what the
+groups were built from.
 
 # Examples
 
