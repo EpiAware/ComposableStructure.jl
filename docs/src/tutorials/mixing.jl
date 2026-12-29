@@ -90,6 +90,42 @@ draw(
 # Infections in children fall when schools close, and grow again when they open.
 # With half the contacts at school, closing them matters less.
 #
+# ## R from a formula
+#
+# R can also depend on age, place and day, and change over time.
+# [ComposableFormulas](https://github.com/EpiAware/ComposableFormulas.jl) works it out from a formula, written with `@formula` from [StatsModels](https://juliastats.org/StatsModels.jl/stable/).
+# It reads a table with a row for each group and day, which `by_day` gives.
+# `by = (people, :day)` asks for a matrix with a row for each group and a column for each day, in the order that `mixing` takes.
+
+using ComposableFormulas: effects
+using StatsModels
+
+R_by_day = effects(
+    @formula(log(R) ~ 1 + age + place * day), by_day(people, 1:40);
+    by = (people, :day)
+)
+coefnames(R_by_day).fixed
+
+# These are the names of the parameters, which a fit would estimate.
+# Here R starts near 1.8 for children in the north, is a quarter lower for adults, and falls by 3% a day in the north and 1% in the south.
+
+θ = (; fixed = [log(1.8), log(0.75), 0.0, -0.03, 0.02])
+changing = Recurrence(
+    generation_time; coupling = TimeVarying(mixing(people, R_by_day(θ)))
+)(1.0; history = start, stop = 40)
+runs = DataFrame(by_day(people; R = R_by_day(θ), infections = changing))
+draw(
+    data(runs) *
+        mapping(
+        :day => "Day", [:R, :infections] .=> "";
+        color = :age => "Age", col = :place,
+        row = dims(1) => renamer(["R", "Infections"])
+    ) * visual(Lines, linewidth = 2);
+    facet = (; linkyaxes = :minimal)
+)
+
+# In the north infections fall as R goes below 1, while in the south they keep growing.
+#
 # ## Visiting and moving
 #
 # People who visit come back each day, so they are contacts, while people who move stay, so they are moves.
