@@ -2,7 +2,7 @@
 
 This page is for anyone who wants a renewal model with groups of people. It assumes you have read [Groups and how they meet](/tutorials/groups#groups), and know that a renewal model gets new infections from earlier ones. The numbers are made up.
 
-LinearAlgebra comes with Julia and gives `I`, and [ComposableRecurrences](https://composablerecurrences.epiaware.org/dev/) runs the renewal models. [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) makes the tables, and [AlgebraOfGraphics](https://aog.makie.org/stable/) with [CairoMakie](https://docs.makie.org/stable/) the plots. [Set up](/tutorials/index#setup) shows how to get them.
+The example below also uses LinearAlgebra, [ComposableRecurrences](https://composablerecurrences.epiaware.org/dev/), ComposableFormulas, StatsModels, [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/), [AlgebraOfGraphics](https://aog.makie.org/stable/), and [CairoMakie](https://docs.makie.org/stable/). LinearAlgebra comes with Julia and gives `I`. [Set up](/tutorials/index#setup) shows how to get them.
 
 ## Who infects whom
 
@@ -77,7 +77,7 @@ draw(
 )
 ```
 
-![](xzzdbsa.png){width=600px height=450px}
+![](stqkpav.png){width=600px height=450px}
 
 The south follows the north, as only adults at work carry infection between them.
 
@@ -109,7 +109,7 @@ draw(
 )
 ```
 
-![](unrpuaw.png){width=600px height=450px}
+![](iyeyayc.png){width=600px height=450px}
 
 Infections in children fall when schools close, and grow again when they open. With half the contacts at school, closing them matters less.
 
@@ -156,7 +156,7 @@ draw(
 )
 ```
 
-![](xcfmmrh.png){width=600px height=450px}
+![](ttuudsq.png){width=600px height=450px}
 
 In the north infections fall as R goes below 1, while in the south they keep growing.
 
@@ -193,7 +193,7 @@ draw(
 )
 ```
 
-![](vaxpoga.png){width=600px height=450px}
+![](byqbztd.png){width=600px height=450px}
 
 For visitors the share is the same every day, and for movers it grows with the time they have had to move.
 
@@ -220,7 +220,7 @@ draw(
 )
 ```
 
-![](lslzbhq.png){width=600px height=450px}
+![](ciaudwm.png){width=600px height=450px}
 
 People only meet within a place, so the first infections in the south come from people who moved there. The south overtakes the north, as nobody moves back.
 
@@ -252,7 +252,7 @@ draw(
 )
 ```
 
-![](abptzlh.png){width=800px height=350px}
+![](xjyqota.png){width=800px height=350px}
 
 Counting people where they were infected puts too many reports in the north, as some have left by the time they are reported.
 

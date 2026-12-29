@@ -2,7 +2,7 @@
 
 This page is for anyone who knows who infected whom in an outbreak, or wants to simulate it, and has groups of people. It assumes you have read [Mixing and movement](/tutorials/mixing#mixing). The numbers are made up.
 
-[ComposedDistributions](https://composeddistributions.epiaware.org/dev/) builds the trees from the delays of [Distributions](https://juliastats.org/Distributions.jl/stable/). LinearAlgebra and Random come with Julia. [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) makes the tables, and [AlgebraOfGraphics](https://aog.makie.org/stable/) with [CairoMakie](https://docs.makie.org/stable/) the plots. [Set up](/tutorials/index#setup) shows how to get them.
+The example below also uses LinearAlgebra, Random, [ComposedDistributions](https://composeddistributions.epiaware.org/dev/), [Distributions](https://juliastats.org/Distributions.jl/stable/), CensoredDistributions, [ComposableRecurrences](https://composablerecurrences.epiaware.org/dev/), LoweredDistributions, OrdinaryDiffEqTsit5, [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/), [AlgebraOfGraphics](https://aog.makie.org/stable/), and [CairoMakie](https://docs.makie.org/stable/). LinearAlgebra and Random come with Julia. [Set up](/tutorials/index#setup) shows how to get them.
 
 ## One set of groups
 
@@ -86,7 +86,7 @@ draw(
 )
 ```
 
-![](jlslyvs.png){width=600px height=450px}
+![](yrcxyac.png){width=600px height=450px}
 
 Infections reach the south through adults, who meet people from both places at work.
 
@@ -157,7 +157,7 @@ draw(
 )
 ```
 
-![](jlfjdnm.png){width=600px height=450px}
+![](utkxpft.png){width=600px height=450px}
 
 The three agree on how many people each group infects and when. The renewal model is a little below the others, as it counts time in whole days.
 
@@ -216,7 +216,7 @@ draw(
 )
 ```
 
-![](vsuaxmc.png){width=600px height=450px}
+![](xcodoid.png){width=600px height=450px}
 
 Both are highest close to 1. With some groups missing the curve is flatter, so the tree says a little less about contacts at work.
 
@@ -252,6 +252,6 @@ draw(
 )
 ```
 
-![](ogecsue.png){width=600px height=450px}
+![](zgquoxp.png){width=600px height=450px}
 
 By day 40 about a third of the children in the north have been infected, twice the share of adults there. The cases alone could not say so, as they leave out everyone who was not infected.

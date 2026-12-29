@@ -2,7 +2,7 @@
 
 This page is for anyone who writes models as compartments, such as SEIR, and wants groups of people and movement in them. It assumes you have read [Mixing and movement](/tutorials/mixing#mixing), and know what an SEIR model is. The numbers are made up.
 
-LinearAlgebra comes with Julia and gives `I`. [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) makes the tables, and [AlgebraOfGraphics](https://aog.makie.org/stable/) with [CairoMakie](https://docs.makie.org/stable/) the plots. [Set up](/tutorials/index#setup) shows how to get them.
+The example below also uses LinearAlgebra, OrdinaryDiffEqTsit5, ReproductionNumber, [Distributions](https://juliastats.org/Distributions.jl/stable/), LoweredDistributions, [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/), [AlgebraOfGraphics](https://aog.makie.org/stable/), and [CairoMakie](https://docs.makie.org/stable/). LinearAlgebra comes with Julia and gives `I`. [Set up](/tutorials/index#setup) shows how to get them.
 
 ## Two matrices
 
@@ -72,7 +72,7 @@ draw(
 )
 ```
 
-![](hgqzdpv.png){width=600px height=450px}
+![](vozrvll.png){width=600px height=450px}
 
 The epidemic starts in the north and reaches the south through people who move.
 
@@ -94,7 +94,7 @@ population_R(1)
 ```
 
 ```ansi
-2.163142073396266
+2.1631420733962656
 ```
 
 When everyone has the same contacts wherever they live, as here, moving changes nothing. It matters when places differ. Here R is lower in the south, and moving takes people away from where they infect the most.
@@ -112,7 +112,7 @@ draw(
 )
 ```
 
-![](ioyioqr.png){width=600px height=450px}
+![](ngmuqpe.png){width=600px height=450px}
 
 The faster people move, the more of their infectious time they spend in the south, and R falls.
 

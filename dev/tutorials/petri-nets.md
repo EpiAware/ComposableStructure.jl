@@ -2,7 +2,7 @@
 
 This page is for anyone who writes disease models with [AlgebraicPetri](https://algebraicjulia.github.io/AlgebraicPetri.jl/dev/), or who needs a move that depends on the stage of the disease. It assumes you have read [Compartments](/tutorials/compartments#compartments). The numbers are made up.
 
-LinearAlgebra comes with Julia and gives `I`. [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) makes the tables, and [AlgebraOfGraphics](https://aog.makie.org/stable/) with [CairoMakie](https://docs.makie.org/stable/) the plots. [Set up](/tutorials/index#setup) shows how to get them.
+The example below also uses LinearAlgebra, [AlgebraicPetri](https://algebraicjulia.github.io/AlgebraicPetri.jl/dev/), LabelledArrays, OrdinaryDiffEqTsit5, ReproductionNumber, [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/), [AlgebraOfGraphics](https://aog.makie.org/stable/), and [CairoMakie](https://docs.makie.org/stable/). LinearAlgebra comes with Julia and gives `I`. [Set up](/tutorials/index#setup) shows how to get them.
 
 ## A disease as a net
 
@@ -105,7 +105,7 @@ reproduction_number(NextGeneration(V), F)
 ```
 
 ```
-1.7862676632312928
+1.7862676632312926
 ```
 
 This is between the two places' own values, as people spend some of their infectious time in each.

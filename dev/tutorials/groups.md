@@ -2,7 +2,7 @@
 
 This page is for anyone who needs a model with more than one group of people, such as ages, places or vaccination. It assumes you know what a contact matrix is. The numbers are made up.
 
-LinearAlgebra comes with Julia and gives `I`. [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) makes the tables, and [AlgebraOfGraphics](https://aog.makie.org/stable/) with [CairoMakie](https://docs.makie.org/stable/) the plots. [Set up](/tutorials/index#setup) shows how to get them.
+The example below also uses LinearAlgebra, ComposableFormulas, StatsModels, [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/), [AlgebraOfGraphics](https://aog.makie.org/stable/), and [CairoMakie](https://docs.makie.org/stable/). LinearAlgebra comes with Julia and gives `I`. [Set up](/tutorials/index#setup) shows how to get them.
 
 ## One part at a time
 
@@ -88,7 +88,7 @@ draw(
 )
 ```
 
-![](jzipeef.png){width=800px height=700px}
+![](tpzyunf.png){width=800px height=700px}
 
 The top left and bottom right of each panel are contacts between places, and of the three settings only work has any.
 
@@ -110,7 +110,7 @@ draw(
 )
 ```
 
-![](qgkbgju.png){width=600px height=450px}
+![](inljhli.png){width=600px height=450px}
 
 Children lose most of their contacts, and older people none.
 
@@ -147,7 +147,7 @@ draw(
 )
 ```
 
-![](nnditzp.png){width=600px height=450px}
+![](kwpqelv.png){width=600px height=450px}
 
 These are the contacts of an unvaccinated adult in the north. Each bar is split 40 to 60, and the contacts in the south are those at work.
 
@@ -170,7 +170,7 @@ draw(
 )
 ```
 
-![](bujaerl.png){width=600px height=450px}
+![](egfkxro.png){width=600px height=450px}
 
 There is a bar for each of the five groups, in the same order as the contacts. [Mixing and movement](/tutorials/mixing#mixing) uses an R like this one in a renewal model.
 

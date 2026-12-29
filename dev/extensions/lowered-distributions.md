@@ -2,7 +2,7 @@
 
 `ComposableStructureLoweredDistributionsExt` is loaded automatically when LoweredDistributions is available alongside ComposableStructure.
 
-It lets [`compartments`](/lib/public#ComposableStructure.compartments) take its stages from a delay, as [Compartments](/tutorials/compartments#compartments) shows.
+It lets [`compartments`](/lib/public#ComposableStructure.compartments) take its stages from a delay, as [Compartments](/tutorials/compartments#compartments) shows. The example below also uses Distributions, and LoweredDistributions.
 
 ```julia
 using ComposableStructure, Distributions, LoweredDistributions
