@@ -6,6 +6,7 @@
 #
 # LinearAlgebra comes with Julia and gives `I`.
 # [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) makes the tables, and [AlgebraOfGraphics](https://aog.makie.org/stable/) with [CairoMakie](https://docs.makie.org/stable/) the plots.
+# [Set up](@ref setup) shows how to get them.
 #
 # ## A disease as a net
 #
