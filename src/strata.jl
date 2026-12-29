@@ -10,6 +10,9 @@ moves, and `filter` keeps those of some groups.
 Anything else that makes a new vector, such as `collect(people)` or
 `people[1:2]`, gives the rows alone.
 
+Internal: `levels`, `cells`, `settings`, `default` and `moves` hold what the
+groups were built from.
+
 # Examples
 
 ```jldoctest

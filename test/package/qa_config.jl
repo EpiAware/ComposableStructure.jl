@@ -34,9 +34,7 @@ const QA_CONFIG = (
 
     # Extra docstring-format options, e.g.
     # (; exported_only_examples = true, require_field_docs = true).
-    # The only public type is `Strata`, whose fields are internal, so its
-    # docstring does not name them.
-    docstring = (; require_field_docs = false),
+    docstring = (;),
 
     # README section-structure check. `path` is the package root (its
     # README.md). Override `required`/`order` to extend or relax the standard
