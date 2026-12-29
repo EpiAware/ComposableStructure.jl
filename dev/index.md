@@ -1,6 +1,6 @@
 # ComposableStructure
 
-The groups in a population, how they meet and how they move, built by multiplying small parts.
+Build the groups in an infectious disease model, such as age by place, and get who infects whom and how people move between them.
 
 ## Why ComposableStructure?
 - Describe age, place or vaccination once each, and multiply them to get every group.
@@ -28,7 +28,7 @@ Pkg.add(url = "https://github.com/EpiAware/ComposableStructure.jl")
 
 The [tutorials](/tutorials/index#tutorials) build up a population one part at a time.
 
-`strata` makes one part. Each keyword is a setting, with a column for each age a person can be and a row for each age they meet. The numbers here are made up.
+`strata` makes one part. Each keyword is a setting, with a column for each age a person can be and a row for each age they meet. The numbers here are made up. LinearAlgebra comes with Julia, and gives the `I` below.
 
 ```julia
 using ComposableStructure, LinearAlgebra
@@ -79,7 +79,7 @@ C = contacts(people)
  0.0  0.5   0.05  1.0  5.5
 ```
 
-A map of the matrix, with [AlgebraOfGraphics](https://aog.makie.org/stable/), shows that places only meet through adults and older people at work:
+A map of the matrix, with [AlgebraOfGraphics](https://aog.makie.org/stable/) and [CairoMakie](https://docs.makie.org/stable/), shows that places only meet through adults and older people at work:
 
 ```julia
 using AlgebraOfGraphics, CairoMakie
@@ -97,7 +97,7 @@ draw(
 )
 ```
 
-![](gyxcztc.png){width=600px height=450px}
+![](wqpavbz.png){width=600px height=450px}
 
 `mixing` turns the contacts into infections. Its columns add up to R, the number of people that one infected person in each group infects.
 
@@ -122,6 +122,8 @@ The matrix is the coupling of a renewal model, such as `Recurrence` in Composabl
 
 - [ComposableRecurrences.jl](https://composablerecurrences.epiaware.org/dev/) runs renewal models, which take the infections between groups as their coupling.
 
+- [ComposedDistributions.jl](https://composeddistributions.epiaware.org/dev/) builds trees of who infected whom, which take the infections between groups as their `groups`.
+
 - [LoweredDistributions.jl](https://lowereddistributions.epiaware.org/dev/) turns a delay into the stages of a compartment model.
 
 - [ReproductionNumber.jl](https://github.com/EpiAware/ReproductionNumber.jl) gives R for the whole population from the matrices of `compartments`.
@@ -130,6 +132,12 @@ The matrix is the coupling of a renewal model, such as `Recurrence` in Composabl
 
 ## Where to learn more
 - [GitHub Repository](https://github.com/EpiAware/ComposableStructure.jl)
+
+## Contributors
+
+Thanks to everyone who has contributed.
+
+&lt;table&gt;   &lt;tbody&gt;     &lt;tr&gt;       &lt;td align="center" valign="top" width="14.28%"&gt;&lt;a href="https://github.com/seabbs"&gt;&lt;img src="https://avatars.githubusercontent.com/u/20317649?v=4" width="100px;" alt="Sam Abbott"/&gt;&lt;br /&gt;&lt;sub&gt;&lt;b&gt;Sam Abbott&lt;/b&gt;&lt;/sub&gt;&lt;/a&gt;&lt;br /&gt;&lt;a href="https://github.com/EpiAware/ComposableStructure.jl/commits?author=seabbs" title="code"&gt;💻&lt;/a&gt;&lt;/td&gt;     &lt;/tr&gt;   &lt;/tbody&gt; &lt;/table&gt;
 
 ## Contributing
 

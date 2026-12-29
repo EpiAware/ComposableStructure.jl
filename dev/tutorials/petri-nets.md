@@ -2,6 +2,8 @@
 
 This page is for anyone who writes disease models with [AlgebraicPetri](https://algebraicjulia.github.io/AlgebraicPetri.jl/dev/), or who needs a move that depends on the stage of the disease. It assumes you have read [Compartments](/tutorials/compartments#compartments). The numbers are made up.
 
+LinearAlgebra comes with Julia and gives `I`. [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) makes the tables, and [AlgebraOfGraphics](https://aog.makie.org/stable/) with [CairoMakie](https://docs.makie.org/stable/) the plots. [Set up](/tutorials/index#setup) shows how to get them.
+
 ## A disease as a net
 
 In a Petri net each state is a circle and each transition takes people from some states and puts them in others. Here some infectious people go to hospital.
@@ -55,7 +57,7 @@ model.petri_net[:sname]
 
 `sizes` stays fixed as people move, so here as many move north as south.
 
-These are the states of an ordinary net, which `vectorfield` turns into equations. The outbreak starts with 10 infectious people in the north.
+These are the states of an ordinary net, which `vectorfield` turns into equations. The outbreak starts with 10 infectious people in the north. [OrdinaryDiffEqTsit5](https://docs.sciml.ai/OrdinaryDiffEq/stable/) solves them, and [LabelledArrays](https://github.com/SciML/LabelledArrays.jl) names the states.
 
 ```julia
 using LabelledArrays, OrdinaryDiffEqTsit5
@@ -90,7 +92,7 @@ The north has the higher R and fills more beds. Letting people move while in hos
 
 ## R for the whole population
 
-`compartments` reads the same net and needs to know which states are infected.
+`compartments` reads the same net and needs to know which states are infected. [ReproductionNumber](https://github.com/EpiAware/ReproductionNumber.jl) turns its matrices into R.
 
 ```julia
 using ReproductionNumber

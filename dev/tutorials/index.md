@@ -1,11 +1,26 @@
 # Tutorials
 
+This page is for anyone who wants an infectious disease model with more than one group of people, such as ages or places. It assumes you can load a table in Julia, and know what a contact matrix is.
+
+## Set up
+
+Each page names the packages it loads. The docs environment of the repository has them, at versions that work together:
+
+```sh
+git clone https://github.com/EpiAware/ComposableStructure.jl
+cd ComposableStructure.jl
+julia --project=docs -e 'using Pkg; Pkg.instantiate()'
+julia --project=docs
+```
+
+AlgebraicPetri can't be installed beside the others, so for [Petri nets](/tutorials/petri-nets#petri-nets) use `--project=docs/environments/algebraic-petri` in place of `--project=docs`.
+
 ## A first example
 
 A population has two ages and two places. `strata` makes each part, and `*` gives every pair.
 
 ```julia
-using ComposableStructure, LinearAlgebra
+using ComposableStructure
 
 age = strata(:age => [:child, :adult], [6.0 1.0; 1.0 4.0])
 place = strata(:place => [:north, :south], [0.9 0.2; 0.1 0.8])
@@ -16,7 +31,7 @@ people = age * place
 strata(:age => [:child, :adult], 2×2 matrix) * strata(:place => [:north, :south], 2×2 matrix)
 ```
 
-The groups are a table, with a column for each part.
+The groups are a table, with a column for each part. [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) loads `DataFrame`, which prints it.
 
 ```julia
 using DataFramesMeta
@@ -55,6 +70,9 @@ A child in the north meets 6 children, and 0.9 of those contacts are in the nort
 | how fast people move, for a model in compartments      | `move_rates(people)`                                             |
 | R for the whole population                             | `compartments(K, S, start, infectious)`, then ReproductionNumber |
 | a table by group and day                               | `by_day(people; infections)`                                     |
+| the groups and days alone, for a formula               | `by_day(people, 1:40)`                                           |
+| a row for everyone, infected or not                    | `by_person(people, sizes, cases)`                                |
+| the number of a group                                  | `findfirst(==((age = :child, place = :south)), people)`          |
 
 `Recurrence`, `Convolution` and `Moving` come from [ComposableRecurrences](https://composablerecurrences.epiaware.org/dev/), and `branching` from [ComposedDistributions](https://composeddistributions.epiaware.org/dev/). In every matrix a column is the person and a row is who they meet, whom they infect or where they go.
 

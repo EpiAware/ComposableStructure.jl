@@ -2,6 +2,8 @@
 
 This page is for anyone who needs a model with more than one group of people, such as ages, places or vaccination. It assumes you know what a contact matrix is. The numbers are made up.
 
+LinearAlgebra comes with Julia and gives `I`. [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) makes the tables, and [AlgebraOfGraphics](https://aog.makie.org/stable/) with [CairoMakie](https://docs.makie.org/stable/) the plots. [Set up](/tutorials/index#setup) shows how to get them.
+
 ## One part at a time
 
 A part has a name, its levels, and a matrix for each setting in which people meet. A column is the person, and a row is who they meet. So a column adds up to all the contacts of one person, which is a quick check that a matrix is the right way round. Many surveys have a row for each person asked, and `permutedims` turns such a matrix round.
@@ -47,6 +49,16 @@ people = age * place
 strata(:age => ["Child", "Adult", "Old"]; home = 3×3 matrix, work = 3×3 matrix, school = 3×3 matrix) * strata(:place => ["North", "South"]; home = I, work = 2×2 matrix, school = I)
 ```
 
+The number of a group is its row in the table `DataFrame(people)`. `findfirst` gives it, with the parts in the order they were multiplied.
+
+```julia
+findfirst(==((age = "Old", place = "North")), people)
+```
+
+```ansi
+3
+```
+
 To see one setting, give the others a scale of 0.
 
 ```julia
@@ -76,7 +88,7 @@ draw(
 )
 ```
 
-![](tzvyznd.png){width=800px height=700px}
+![](gonexwh.png){width=800px height=700px}
 
 The top left and bottom right of each panel are contacts between places, and of the three settings only work has any.
 
@@ -98,7 +110,7 @@ draw(
 )
 ```
 
-![](iowhsii.png){width=600px height=450px}
+![](uutgjfp.png){width=600px height=450px}
 
 Children lose most of their contacts, and older people none.
 
@@ -135,13 +147,13 @@ draw(
 )
 ```
 
-![](bkzoufp.png){width=600px height=450px}
+![](awmwxso.png){width=600px height=450px}
 
 These are the contacts of an unvaccinated adult in the north. Each bar is split 40 to 60, and the contacts in the south are those at work.
 
 ## A number for each group
 
-The groups are a table, so [ComposableFormulas](https://github.com/EpiAware/ComposableFormulas.jl) can read them. This formula gives a reproduction number R for each group from effects of age and place.
+The groups are a table, so [ComposableFormulas](https://github.com/EpiAware/ComposableFormulas.jl) can read them. This formula gives a reproduction number R for each group from effects of age and place. `@formula` comes from [StatsModels](https://juliastats.org/StatsModels.jl/stable/).
 
 ```julia
 using ComposableFormulas: effects
@@ -158,7 +170,7 @@ draw(
 )
 ```
 
-![](vduodng.png){width=600px height=450px}
+![](isufqxr.png){width=600px height=450px}
 
 There is a bar for each of the five groups, in the same order as the contacts. [Mixing and movement](/tutorials/mixing#mixing) uses an R like this one in a renewal model.
 

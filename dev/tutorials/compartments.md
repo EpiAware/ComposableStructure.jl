@@ -2,6 +2,8 @@
 
 This page is for anyone who writes models as compartments, such as SEIR, and wants groups of people and movement in them. It assumes you have read [Mixing and movement](/tutorials/mixing#mixing), and know what an SEIR model is. The numbers are made up.
 
+LinearAlgebra comes with Julia and gives `I`. [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) makes the tables, and [AlgebraOfGraphics](https://aog.makie.org/stable/) with [CairoMakie](https://docs.makie.org/stable/) the plots. [Set up](/tutorials/index#setup) shows how to get them.
+
 ## Two matrices
 
 `mixing` says who infects whom, and `move_rates` how fast people move between groups.
@@ -30,7 +32,7 @@ Q = move_rates(people)
 
 ## An epidemic
 
-A matrix with a row for each group and a column for each of S, E, I and R holds the whole model. People stay in the latent stage for 1 / σ days and are infectious for 1 / γ days. `Q * U` moves people in every compartment, so nothing else changes when people move.
+A matrix with a row for each group and a column for each of S, E, I and R holds the whole model. People stay in the latent stage for 1 / σ days and are infectious for 1 / γ days. `Q * U` moves people in every compartment, so nothing else changes when people move. [OrdinaryDiffEqTsit5](https://docs.sciml.ai/OrdinaryDiffEq/stable/) solves the equations.
 
 ```julia
 using OrdinaryDiffEqTsit5
@@ -70,7 +72,7 @@ draw(
 )
 ```
 
-![](pzmxsyj.png){width=600px height=450px}
+![](hkjddym.png){width=600px height=450px}
 
 The epidemic starts in the north and reaches the south through people who move.
 
@@ -110,13 +112,13 @@ draw(
 )
 ```
 
-![](kvfdwkf.png){width=600px height=450px}
+![](eemcriq.png){width=600px height=450px}
 
 The faster people move, the more of their infectious time they spend in the south, and R falls.
 
 ## Stages from a delay
 
-A delay from LoweredDistributions gives its own stages. With a generation time and nothing else, people infect as they leave the last stage, so these compartments are the continuous form of a renewal model like those in [Mixing and movement](/tutorials/mixing#mixing).
+[LoweredDistributions](https://lowereddistributions.epiaware.org/dev/) turns a delay from [Distributions](https://juliastats.org/Distributions.jl/stable/) into stages. With a generation time and nothing else, people infect as they leave the last stage, so these compartments are the continuous form of a renewal model like those in [Mixing and movement](/tutorials/mixing#mixing).
 
 ```julia
 using Distributions, LoweredDistributions

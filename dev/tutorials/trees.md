@@ -2,6 +2,8 @@
 
 This page is for anyone who knows who infected whom in an outbreak, or wants to simulate it, and has groups of people. It assumes you have read [Mixing and movement](/tutorials/mixing#mixing). The numbers are made up.
 
+[ComposedDistributions](https://composeddistributions.epiaware.org/dev/) builds the trees from the delays of [Distributions](https://juliastats.org/Distributions.jl/stable/). LinearAlgebra and Random come with Julia. [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) makes the tables, and [AlgebraOfGraphics](https://aog.makie.org/stable/) with [CairoMakie](https://docs.makie.org/stable/) the plots. [Set up](/tutorials/index#setup) shows how to get them.
+
 ## One set of groups
 
 People have an age and a place, and meet at home, at work and at school. `mixing` gives the infections in every group, by row, from one infected person in each group, by column.
@@ -35,7 +37,7 @@ K = mixing(people, R)
 
 ## A tree
 
-`branching` from [ComposedDistributions](https://composeddistributions.epiaware.org/dev/) is a model of who infects whom, and takes the matrix as its `groups`. Each person infects a number of others drawn from a `Poisson` with the R of their group, and the column of the matrix says which groups those are in.
+`branching` from ComposedDistributions is a model of who infects whom, and takes the matrix as its `groups`. Each person infects a number of others drawn from a `Poisson` with the R of their group, and the column of the matrix says which groups those are in.
 
 The tree numbers the groups in the order of `people`, so `people[g]` is the age and place of group `g`. Here children have symptoms sooner than adults. The outbreak starts with 10 infected adults in the north.
 
@@ -84,7 +86,7 @@ draw(
 )
 ```
 
-![](omtegmc.png){width=600px height=450px}
+![](vvcvzyv.png){width=600px height=450px}
 
 Infections reach the south through adults, who meet people from both places at work.
 
@@ -106,7 +108,7 @@ by_tree = [
 ];
 ```
 
-`lower` turns the tree into the renewal model it expects, with a row for each group.
+`lower` turns the tree into the renewal model it expects, with a row for each group. It comes from [LoweredDistributions](https://lowereddistributions.epiaware.org/dev/), and uses [ComposableRecurrences](https://composablerecurrences.epiaware.org/dev/) for the model and [CensoredDistributions](https://github.com/EpiAware/CensoredDistributions.jl) for the share of a delay on each day.
 
 ```julia
 using CensoredDistributions, ComposableRecurrences, LoweredDistributions
@@ -118,7 +120,7 @@ first_cases = 10 .* (eachindex(people) .== first_group)
 by_renewal = hcat(first_cases, cumsum(infections; dims = 2));
 ```
 
-`compartments` takes the same matrix and generation time, as in [Compartments](/tutorials/compartments#compartments).
+`compartments` takes the same matrix and generation time, as in [Compartments](/tutorials/compartments#compartments). [OrdinaryDiffEqTsit5](https://docs.sciml.ai/OrdinaryDiffEq/stable/) solves the equations.
 
 ```julia
 using OrdinaryDiffEqTsit5
@@ -155,7 +157,7 @@ draw(
 )
 ```
 
-![](kpqyhfo.png){width=600px height=450px}
+![](brqmyea.png){width=600px height=450px}
 
 The three agree on how many people each group infects and when. The renewal model is a little below the others, as it counts time in whole days.
 
@@ -214,8 +216,42 @@ draw(
 )
 ```
 
-![](lzcjnei.png){width=600px height=450px}
+![](lrrbirv.png){width=600px height=450px}
 
 Both are highest close to 1. With some groups missing the curve is flatter, so the tree says a little less about contacts at work.
 
 A fit scores the same tree many times, so read it once with `data = ComposedDistributions.group_records(outbreak, [seen])` and score `data` in its place.
+
+## Everyone, infected or not
+
+A study of who gets infected also needs the people who never were. `by_person` takes the number of people in each group and the cases, and gives a row for each person, with `missing` for what never happened. The tree takes no account of these numbers, so this suits groups with many more people than cases.
+
+```julia
+sizes = [250, 400, 100, 250]
+everyone = DataFrame(by_person(people, sizes, longer.individuals))
+last(select(everyone, :id, :parent, :birth_time, :age, :place, :group), 3)
+```
+
+A study leaves out the first cases, as nobody in it infected them. They have no `parent`, but neither do people who were never infected, so a first case is one with a day of infection and no `parent`.
+
+```julia
+everyone.first_case = .!ismissing.(everyone.birth_time) .&
+    ismissing.(everyone.parent)
+at_risk = @subset(everyone, .!:first_case)
+infected_by(times, day) = mean(t -> !ismissing(t) && t <= day, times)
+shares = @combine(
+    groupby(at_risk, [:age, :place]), :day = 0:40,
+    :share = [infected_by(:birth_time, day) for day in 0:40]
+)
+draw(
+    data(shares) *
+        mapping(
+        :day => "Day", :share => "Share infected so far";
+        color = :age => "Age", col = :place
+    ) * visual(Stairs; step = :post, linewidth = 2)
+)
+```
+
+![](kfizmcz.png){width=600px height=450px}
+
+By day 40 about a third of the children in the north have been infected, twice the share of adults there. The cases alone could not say so, as they leave out everyone who was not infected.

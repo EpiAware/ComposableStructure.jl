@@ -2,6 +2,8 @@
 
 This page is for anyone who wants a renewal model with groups of people. It assumes you have read [Groups and how they meet](/tutorials/groups#groups), and know that a renewal model gets new infections from earlier ones. The numbers are made up.
 
+LinearAlgebra comes with Julia and gives `I`, and [ComposableRecurrences](https://composablerecurrences.epiaware.org/dev/) runs the renewal models. [DataFramesMeta](https://juliadata.org/DataFramesMeta.jl/stable/) makes the tables, and [AlgebraOfGraphics](https://aog.makie.org/stable/) with [CairoMakie](https://docs.makie.org/stable/) the plots. [Set up](/tutorials/index#setup) shows how to get them.
+
 ## Who infects whom
 
 Here people work in both places, and children go to school in their own.
@@ -44,7 +46,7 @@ K = mixing(people, R)
 
 Each column adds up to that group's R.
 
-The matrix is the coupling of a `Recurrence` from [ComposableRecurrences](https://composablerecurrences.epiaware.org/dev/), which runs the model. The generation time is the share of infections 1, 2, 3 and 4 days after infection. The outbreak starts with 10 infected adults in the north.
+The matrix is the coupling of a `Recurrence` from ComposableRecurrences, which runs the model. The generation time is the share of infections 1, 2, 3 and 4 days after infection. The outbreak starts with 10 infected adults in the north.
 
 ```julia
 generation_time = [0.2, 0.4, 0.3, 0.1]
@@ -75,7 +77,7 @@ draw(
 )
 ```
 
-![](zsbdqtj.png){width=600px height=450px}
+![](ezrvczu.png){width=600px height=450px}
 
 The south follows the north, as only adults at work carry infection between them.
 
@@ -107,7 +109,7 @@ draw(
 )
 ```
 
-![](tvyavpk.png){width=600px height=450px}
+![](weexipx.png){width=600px height=450px}
 
 Infections in children fall when schools close, and grow again when they open. With half the contacts at school, closing them matters less.
 
@@ -144,7 +146,7 @@ draw(
 )
 ```
 
-![](zjoxemk.png){width=600px height=450px}
+![](aozxafg.png){width=600px height=450px}
 
 For visitors the share is the same every day, and for movers it grows with the time they have had to move.
 
@@ -171,7 +173,7 @@ draw(
 )
 ```
 
-![](gqvsvrr.png){width=600px height=450px}
+![](etqlhsm.png){width=600px height=450px}
 
 People only meet within a place, so the first infections in the south come from people who moved there. The south overtakes the north, as nobody moves back.
 
@@ -203,7 +205,7 @@ draw(
 )
 ```
 
-![](bjfbiow.png){width=800px height=350px}
+![](fegoozf.png){width=800px height=350px}
 
 Counting people where they were infected puts too many reports in the north, as some have left by the time they are reported.
 

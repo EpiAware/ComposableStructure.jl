@@ -35,9 +35,8 @@ moves, and `filter` keeps those of some groups.
 Anything else that makes a new vector, such as `collect(people)` or
 `people[1:2]`, gives the rows alone.
 
-Inside are the `levels` of each part, the `cells`, which say the level of each
-part that every group has, the matrices of each part, in `settings` for the
-settings it names and in `default` for the others, and its `moves`.
+Internal: `levels`, `cells`, `settings`, `default` and `moves` hold what the
+groups were built from.
 
 # Examples
 
@@ -58,11 +57,15 @@ A table with a row for each group and day, from matrices with a row for each
 group and a column for each day.
 
 It is a vector of named tuples, so `DataFrame` and plotting packages read it.
+The groups change fastest, in the order of `people`.
+
+Without matrices, `by_day(people, days)` has the groups and days alone, which
+is the table a formula needs for a number by group and day.
 
 # Arguments
 - `people`: the groups, from [`strata`](@ref).
-- `days`: the day of each column.
-  Without it they are numbered from 1.
+- `days`: the day of each column, such as `1:40`.
+  Without it the columns of the matrices are numbered from 1.
 
 # Keyword Arguments
 - `values`: the matrices, each named as its column of the table, such as
@@ -83,6 +86,64 @@ by_day(place; infections = [1 2 4; 0 1 1])[1:3]
  (place = :south, day = 1, infections = 0)
  (place = :north, day = 2, infections = 2)
 ```
+
+The groups and days alone:
+
+```jldoctest
+using ComposableStructure
+
+place = strata(:place => [:north, :south])
+by_day(place, 1:2)
+
+# output
+
+4-element Vector{@NamedTuple{place::Symbol, day::Int64}}:
+ (place = :north, day = 1)
+ (place = :south, day = 1)
+ (place = :north, day = 2)
+ (place = :south, day = 2)
+```
+
+## `by_person`
+
+A table with a row for every person in a population, infected or not, from the
+size of each group and the cases of an outbreak.
+
+The first rows are the cases, in their own order, with a column for each part
+of the groups and then the columns of the case.
+After them comes a row for each person who was never infected, group by group,
+where every column of a case but `group` is `missing`.
+
+It is a vector of named tuples, so `DataFrame` reads it.
+
+# Arguments
+- `people`: the groups, from [`strata`](@ref).
+- `sizes`: the number of people in each group, cases included.
+- `cases`: a vector with a named tuple for each case, such as
+  `tree.individuals` from a tree of infections.
+  Each has a `group`, the number of the case's group in `people`.
+
+# Examples
+
+```jldoctest
+using ComposableStructure
+
+arm = strata(:arm => ["control", "vaccine"])
+cases = [(group = 1, day = 3), (group = 2, day = 5)]
+everyone = by_person(arm, [2, 3], cases)
+foreach(person -> println(values(person)), everyone)
+
+# output
+
+("control", 1, 3)
+("vaccine", 2, 5)
+("control", 1, missing)
+("vaccine", 2, missing)
+("vaccine", 2, missing)
+```
+
+# See also
+- [`by_day`](@ref): a table by group and day.
 
 ## `compartments`
 
@@ -143,6 +204,38 @@ F
  0.0  0.0  0.0   0.0
 ```
 
+The matrices of a disease model from AlgebraicPetri with groups, for R while
+few people have been infected.
+
+It takes the arguments of [`stratify`](@ref), so R is that of the same model.
+
+Only defined when AlgebraicPetri is loaded.
+
+# Arguments
+- `disease`: a labelled Petri net from AlgebraicPetri.
+- `people`: the groups, from [`strata`](@ref).
+- `K`: the infections between groups, from [`mixing`](@ref).
+- `infected`: the states of infected people who can still infect, now or later,
+  such as `[:E, :I]`.
+
+# Keyword Arguments
+- `rates`: the rate of each transition of `disease`, by name.
+- `moves`: the rates of moving, from [`move_rates`](@ref), or `nothing`.
+- `stay`: the states in which nobody moves.
+
+# Examples
+
+```julia
+using ComposableStructure, AlgebraicPetri
+
+place = strata(:place => [:north, :south], [0.9 0.2; 0.1 0.8])
+sir = LabelledPetriNet(
+    [:S, :I, :R], :infect => ((:S, :I) => (:I, :I)), :recover => (:I => :R)
+)
+rates = (infect = 0.2, recover = 0.2)
+F, V = compartments(sir, place, mixing(place, 2), [:I]; rates)
+```
+
 ## `contacts`
 
 The contacts between every pair of groups, as a matrix.
@@ -179,6 +272,31 @@ contacts(age; school = 0.5)
 2×2 Matrix{Float64}:
  5.0  1.5
  1.5  2.0
+```
+
+## `filter`
+
+The groups for which `keep` is `true`, with the contacts between them.
+
+# Arguments
+- `keep`: a function of one group, a named tuple such as
+  `(age = :old, place = :south)`.
+- `people`: the groups, from [`strata`](@ref).
+
+# Examples
+
+```jldoctest
+using ComposableStructure
+
+people = strata(:age => [:child, :old]) * strata(:place => [:north, :south])
+filter(p -> p.age == :child || p.place == :north, people).place
+
+# output
+
+3-element Vector{Symbol}:
+ :north
+ :north
+ :south
 ```
 
 ## `mixing`
