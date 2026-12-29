@@ -125,22 +125,28 @@ function _only_default(people::Strata)
     return _default(people)
 end
 
+# `map` over tuples, as Enzyme can't follow a loop over scales of which some are
+# fixed vectors.
 function _check_scales(given, settings)
-    for (name, scale) in pairs(given)
-        name in settings || throw(
-            ArgumentError(
-                "`$name` is not a setting of these groups, which have " *
-                    (isempty(settings) ? "none" : _list(settings))
-            )
-        )
-        scale isa Union{Real, AbstractVector{<:Real}} || throw(
-            ArgumentError(
-                "the scale of `$name` has to be a number, or a vector with " *
-                    "a number for each day"
-            )
-        )
-        _check_positive(scale, "the scale of `$name`")
+    map(keys(given), values(given)) do name, scale
+        _check_scale(name, scale, settings)
     end
+    return nothing
+end
+function _check_scale(name, scale, settings)
+    name in settings || throw(
+        ArgumentError(
+            "`$name` is not a setting of these groups, which have " *
+                (isempty(settings) ? "none" : _list(settings))
+        )
+    )
+    scale isa Union{Real, AbstractVector{<:Real}} || throw(
+        ArgumentError(
+            "the scale of `$name` has to be a number, or a vector with " *
+                "a number for each day"
+        )
+    )
+    _check_positive(scale, "the scale of `$name`")
     return nothing
 end
 

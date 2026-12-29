@@ -158,7 +158,13 @@ function _matrix(M::AbstractMatrix{<:Real}, name, n, setting)
         )
     )
     foreach(x -> _check_contact(x, name, setting), M)
-    return Matrix(M)
+    return _one_type(M)
+end
+# Enzyme gives wrong gradients, with no error, for a copy of a matrix that mixes
+# types of number, such as `Real[1 0.5; 0.5 1]`.
+function _one_type(M::AbstractMatrix{T}) where {T}
+    isconcretetype(T) && return Matrix(M)
+    return Matrix{mapreduce(typeof, promote_type, M)}(M)
 end
 _matrix(M, name, n, setting) = _throw_matrix(M, name, setting)
 function _matrix(M::AbstractMatrix, name, n, setting)

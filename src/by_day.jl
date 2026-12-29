@@ -54,10 +54,28 @@ function by_day(people::Strata, days = nothing; values...)
     columns = NamedTuple(values)
     column_days = _days_of(days, columns)
     _check_by_day(columns, people, column_days)
-    return [
-        merge(people[g], (; day), map(y -> y[g, d], columns))
-            for (d, day) in enumerate(column_days) for g in eachindex(people)
-    ]
+    return _table(people, collect(column_days), columns)
+end
+
+# The size of the table is known, so no row is added at the end of a vector.
+# Enzyme's reverse mode loses gradient, with no error, when a vector of rows
+# like these grows. It also can't follow a comprehension here when one column is
+# data and another is fitted.
+function _table(people::Strata{T}, days, columns) where {T}
+    rows = Vector{_row_type(T, eltype(days), columns)}(
+        undef, length(people) * length(days)
+    )
+    for d in eachindex(days), g in eachindex(people)
+        entries = map(y -> y[g, d], columns)
+        rows[(d - 1) * length(people) + g] =
+            merge(people[g], (; day = days[d]), entries)
+    end
+    return rows
+end
+function _row_type(::Type{T}, ::Type{D}, columns::NamedTuple) where {T, D}
+    names = (fieldnames(T)..., :day, keys(columns)...)
+    types = (fieldtypes(T)..., D, map(eltype, values(columns))...)
+    return NamedTuple{names, Tuple{types...}}
 end
 
 _days_of(days, columns) = days

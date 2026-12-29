@@ -71,3 +71,17 @@ end
     bare = strata(:place => [:n, :s])
     @test_throws "say how people meet by `place`" contacts(bare)
 end
+
+@testitem "matrices that mix types of number" begin
+    plain = [2.0 0.5; 0.5 1.0]
+    for T in (Real, Union{Int, Float64})
+        M = T[2 0.5; 0.5 1]
+        people = strata(:age => [:a, :b]; home = M)
+        @test contacts(people) == plain
+        @test (@inferred contacts(copy(people); home = 2)) == 2 * plain
+    end
+    @test contacts(strata(:age => 1:2; home = Real[1 2; 3 big"4"])) isa
+        Matrix{BigFloat}
+    # Whole numbers stay as they were given.
+    @test contacts(strata(:age => 1:2; home = [1 2; 3 4])) == [1 2; 3 4]
+end

@@ -94,26 +94,30 @@ function move_rates(people::Strata; scales...)
 end
 
 function _check_move_scales(given, people)
-    for (name, scale) in pairs(given)
-        part = findfirst(==(name), _names(people))
-        part === nothing && throw(
-            ArgumentError(
-                "`$name` is not a part of these groups, which have " *
-                    _list(_names(people))
-            )
-        )
-        moves = _moves(people)[part]
-        moves === nothing && throw(ArgumentError("nobody moves by `$name`"))
-        n = length(moves.rates)
-        scale isa Real ||
-            (scale isa AbstractVector{<:Real} && length(scale) == n) || throw(
-            ArgumentError(
-                "the scale of `$name` has to be a number, or a vector with " *
-                    "a number for each of its $n moves"
-            )
-        )
-        _check_positive(scale, "the scale of `$name`")
+    map(keys(given), values(given)) do name, scale
+        _check_move_scale(name, scale, people)
     end
+    return nothing
+end
+function _check_move_scale(name, scale, people)
+    part = findfirst(==(name), _names(people))
+    part === nothing && throw(
+        ArgumentError(
+            "`$name` is not a part of these groups, which have " *
+                _list(_names(people))
+        )
+    )
+    moves = _moves(people)[part]
+    moves === nothing && throw(ArgumentError("nobody moves by `$name`"))
+    n = length(moves.rates)
+    scale isa Real ||
+        (scale isa AbstractVector{<:Real} && length(scale) == n) || throw(
+        ArgumentError(
+            "the scale of `$name` has to be a number, or a vector with " *
+                "a number for each of its $n moves"
+        )
+    )
+    _check_positive(scale, "the scale of `$name`")
     return nothing
 end
 
