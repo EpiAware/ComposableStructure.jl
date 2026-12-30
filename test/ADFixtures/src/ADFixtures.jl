@@ -198,7 +198,7 @@ const PAIR = strata(
     :age => [:child, :old]; home = Real[2 0.5; 0.5 1], work = [1.0 0; 0 3],
     moves = [(:child => :old) => 1, (:old => :child) => 0.5]
 )
-#
+
 # The type of the result can't be inferred from such an array. It is stated for
 # plain numbers, as Enzyme's forward mode can be wrong, with no error, for a
 # function without a known one.
