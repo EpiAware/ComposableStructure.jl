@@ -108,3 +108,23 @@ end
     @test mixing(age, Real[1, 2.5]) == mixing(age, [1, 2.5])
     @test_throws DomainError mixing(age, Real[1, -third])
 end
+
+@testitem "single precision stays single" begin
+    age = strata(
+        :age => [:a, :b]; home = Float32[2 0.5; 0.5 1],
+        work = Float32[1 0; 0 1], moves = [(:a => :b) => 1]
+    )
+    half = 0.5f0
+    @test (@inferred contacts(age; home = [half, 1])) isa Array{Float32, 3}
+    @test (@inferred mixing(age, [half, 1])) isa Matrix{Float32}
+    @test (@inferred mixing(age, [1, 2])) isa Matrix{Float32}
+    @test (@inferred mixing(age, [half 1; 1 half])) isa Array{Float32, 3}
+    @test mixing(age, Real[half, half]) isa Matrix{Float32}
+end
+
+@testitem "numbers with no type in common" begin
+    struct Odd <: Real end
+    Base.float(x::Odd) = x
+    age = strata(:age => [:a, :b]; home = ones(2, 2))
+    @test_throws "no type in common" mixing(age, Real[Odd(), 1.0])
+end
