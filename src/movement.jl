@@ -79,11 +79,13 @@ move_rates(place)
 """
 function move_rates(people::Strata; scales...)
     given = values(scales)
+    all(map(_fits_float, values(given))) ||
+        return move_rates(people; map(_one_type, given)...)
     _check_move_scales(given, people)
     names, n = _names(people), length(people)::Int
     ones_by_part = NamedTuple{names}(map(Returns(true), names))
     all_scales = values(merge(ones_by_part, given))
-    T = float(promote_type(map(eltype, all_scales)...))
+    T = _float_type(map(eltype, all_scales)...)
     Q = zeros(T, (n, n))
     index = _group_index(people)
     parts = ntuple(identity, length(names))
@@ -94,26 +96,30 @@ function move_rates(people::Strata; scales...)
 end
 
 function _check_move_scales(given, people)
-    for (name, scale) in pairs(given)
-        part = findfirst(==(name), _names(people))
-        part === nothing && throw(
-            ArgumentError(
-                "`$name` is not a part of these groups, which have " *
-                    _list(_names(people))
-            )
-        )
-        moves = _moves(people)[part]
-        moves === nothing && throw(ArgumentError("nobody moves by `$name`"))
-        n = length(moves.rates)
-        scale isa Real ||
-            (scale isa AbstractVector{<:Real} && length(scale) == n) || throw(
-            ArgumentError(
-                "the scale of `$name` has to be a number, or a vector with " *
-                    "a number for each of its $n moves"
-            )
-        )
-        _check_positive(scale, "the scale of `$name`")
+    map(keys(given), values(given)) do name, scale
+        _check_move_scale(name, scale, people)
     end
+    return nothing
+end
+function _check_move_scale(name, scale, people)
+    part = findfirst(==(name), _names(people))
+    part === nothing && throw(
+        ArgumentError(
+            "`$name` is not a part of these groups, which have " *
+                _list(_names(people))
+        )
+    )
+    moves = _moves(people)[part]
+    moves === nothing && throw(ArgumentError("nobody moves by `$name`"))
+    n = length(moves.rates)
+    scale isa Real ||
+        (scale isa AbstractVector{<:Real} && length(scale) == n) || throw(
+        ArgumentError(
+            "the scale of `$name` has to be a number, or a vector with " *
+                "a number for each of its $n moves"
+        )
+    )
+    _check_positive(scale, "the scale of `$name`")
     return nothing
 end
 

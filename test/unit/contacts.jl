@@ -71,3 +71,60 @@ end
     bare = strata(:place => [:n, :s])
     @test_throws "say how people meet by `place`" contacts(bare)
 end
+
+@testitem "matrices that mix types of number" begin
+    plain = [2.0 0.5; 0.5 1.0]
+    for T in (Real, Union{Int, Float64})
+        M = T[2 0.5; 0.5 1]
+        people = strata(:age => [:a, :b]; home = M)
+        @test contacts(people) == plain
+        @test (@inferred contacts(copy(people); home = 2)) == 2 * plain
+    end
+    @test contacts(strata(:age => 1:2; home = Real[1 2; 3 big"4"])) isa
+        Matrix{BigFloat}
+    # Whole numbers stay as they were given.
+    @test contacts(strata(:age => 1:2; home = [1 2; 3 4])) == [1 2; 3 4]
+end
+
+@testitem "arrays of `Real` keep the type of the numbers in them" begin
+    # `float(Real)` is `Float64`, which would round these.
+    third = big(1) / 3
+    age = strata(
+        :age => [:a, :b]; home = Real[2 0.5; 0.5 1],
+        moves = [(:a => :b) => 1, (:b => :a) => 1]
+    )
+    for x in (Real[third, 1], Real[third, third])
+        plain = BigFloat[x...]
+        @test mixing(age, x) == mixing(age, plain)
+        @test contacts(age; home = x) == contacts(age; home = plain)
+        @test move_rates(age; age = x) == move_rates(age; age = plain)
+        @test eltype(mixing(age, x)) == BigFloat
+        @test eltype(contacts(age; home = x)) == BigFloat
+        @test eltype(move_rates(age; age = x)) == BigFloat
+    end
+    # A fixed array next to numbers of another type.
+    @test mixing(age, Real[1, 2.5]; home = third) ==
+        mixing(age, [1, 2.5]; home = third)
+    @test mixing(age, Real[1, 2.5]) == mixing(age, [1, 2.5])
+    @test_throws DomainError mixing(age, Real[1, -third])
+end
+
+@testitem "single precision stays single" begin
+    age = strata(
+        :age => [:a, :b]; home = Float32[2 0.5; 0.5 1],
+        work = Float32[1 0; 0 1], moves = [(:a => :b) => 1]
+    )
+    half = 0.5f0
+    @test (@inferred contacts(age; home = [half, 1])) isa Array{Float32, 3}
+    @test (@inferred mixing(age, [half, 1])) isa Matrix{Float32}
+    @test (@inferred mixing(age, [1, 2])) isa Matrix{Float32}
+    @test (@inferred mixing(age, [half 1; 1 half])) isa Array{Float32, 3}
+    @test mixing(age, Real[half, half]) isa Matrix{Float32}
+end
+
+@testitem "numbers with no type in common" begin
+    struct Odd <: Real end
+    Base.float(x::Odd) = x
+    age = strata(:age => [:a, :b]; home = ones(2, 2))
+    @test_throws "no type in common" mixing(age, Real[Odd(), 1.0])
+end

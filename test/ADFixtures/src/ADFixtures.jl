@@ -13,7 +13,7 @@ import DifferentiationInterfaceTest as DIT
 import ForwardDiff, ReverseDiff, Enzyme, Mooncake
 using ComposableRecurrences: Convolution, Moving, PerStratum, Recurrence,
     TimeVarying
-using ComposableStructure: compartments, contacts, mixing, move_rates,
+using ComposableStructure: by_day, compartments, contacts, mixing, move_rates,
     movement, strata
 using ComposedDistributions: branching, group_records, varying
 using Distributions: Gamma, NegativeBinomial, logpdf
@@ -148,6 +148,78 @@ const TREE = let
 end
 tree_score(x) = logpdf(tree_law(x), TREE)
 
+# Many groups, as a table that is too short can hide a gradient that gets lost
+# when it grows. The matrices mix whole numbers and decimals.
+const MANY = strata(
+    :area => [Symbol(:area_, i) for i in 1:23];
+    home = Real[i == j ? 1 : 0.1 * mod(3i + j, 4) for i in 1:23, j in 1:23],
+    work = Union{Int, Float64}[
+        mod(i + j, 3) == 0 ? 2 : 0.3 for i in 1:23, j in 1:23
+    ]
+)
+function by_table(x)
+    C = contacts(copy(MANY); home = exp(x[1]), work = exp(x[2]))
+    y = C * [exp(x[3] + 0.1 * x[4] * d + 0.01 * g) for g in 1:23, d in 1:9]
+    table = by_day(MANY; day_number = repeat((1:9)', 23), y)
+    return sum(r -> r.y^2 / (1 + r.day_number + (r.area === :area_3)), table) /
+        1000
+end
+
+# Numbers that are fixed next to ones that are fitted: R by group and by day, a
+# scale for each day and a rate for each move.
+const FIXED_R = [0.5 + mod(3g + 2d, 7) / 5 for g in 1:23, d in 1:9]
+const FIXED_SCALE = [mod(d, 7) < 5 ? 1.0 : 0.4 for d in 1:9]
+const MANY_MOVE = strata(
+    :area => 1:23; moves = [(i => i + 1) => 0.01 * i for i in 1:22]
+) * strata(:zone => [:n, :s]; moves = [(:n => :s) => 0.2])
+const FIXED_MOVES = [0.5 + mod(3i, 5) / 5 for i in 1:22]
+function fixed_beside_fitted(x)
+    home, work = exp(x[1]), exp(x[2])
+    P = movement(MANY_MOVE, home; area = FIXED_MOVES, zone = work)
+    Q = move_rates(MANY_MOVE; area = FIXED_MOVES, zone = work)
+    return sum(abs2, mixing(MANY, FIXED_R[:, 1]; home, work)) +
+        sum(abs2, mixing(MANY, FIXED_R; home, work)) +
+        sum(abs2, mixing(MANY, FIXED_R; home, work = FIXED_SCALE)) +
+        sum(abs2, P) + sum(abs2, Q)
+end
+
+# The same numbers in arrays of `Real`, which say nothing of the type of number
+# in them. Fitted ones are in the array, next to fixed ones or alone, or the
+# array is fixed and they are beside it.
+function as_real(f, size...)
+    out = Array{Real}(undef, size...)
+    for i in eachindex(out)
+        out[i] = f(i)
+    end
+    return out
+end
+const REAL_R = as_real(g -> 0.5 + mod(3g, 7) / 5, 23)
+const PAIR = strata(
+    :age => [:child, :old]; home = Real[2 0.5; 0.5 1], work = [1.0 0; 0 3],
+    moves = [(:child => :old) => 1, (:old => :child) => 0.5]
+)
+
+# The type of the result can't be inferred from such an array. It is stated for
+# plain numbers, as Enzyme's forward mode can be wrong, with no error, for a
+# function without a known one.
+real_arrays(x) = sum_real_arrays(x)
+real_arrays(x::Vector{Float64}) = sum_real_arrays(x)::Float64
+function sum_real_arrays(x)
+    a, b = exp(x[1]), exp(x[2])
+    alone = as_real(i -> a * i / 200 + b, 23, 9)
+    mixed = as_real(i -> 0.5 + mod(i, 3), 23)
+    mixed[4] = a
+    mixed[20] = b
+    scale = as_real(i -> 1, 2)
+    scale[1] = a * b
+    return sum(abs2, mixing(MANY, a; home = b)) +
+        sum(abs2, mixing(MANY, alone)) + sum(abs2, mixing(MANY, mixed)) +
+        sum(abs2, mixing(MANY, REAL_R; home = a, work = b)) +
+        sum(abs2, contacts(PAIR; home = scale, work = b)) +
+        sum(abs2, movement(PAIR; age = scale)) +
+        sum(abs2, move_rates(PAIR; age = scale))
+end
+
 "The scenarios as `(; name, f, x)`."
 function problems()
     start(n) = [0.3 * (-1)^i * i / 4 for i in 1:n]
@@ -159,6 +231,9 @@ function problems()
         (name = "contacts by day", f = coupling_by_day, x = start(3)),
         (name = "reports with movement", f = reports, x = start(10) ./ 3),
         (name = "compartments", f = stages, x = start(11) ./ 3),
+        (name = "a table of many groups", f = by_table, x = start(4)),
+        (name = "fixed numbers", f = fixed_beside_fitted, x = start(2)),
+        (name = "arrays of real numbers", f = real_arrays, x = start(2)),
         (name = "a tree of infections", f = tree_score, x = start(11) ./ 3),
     ]
 end

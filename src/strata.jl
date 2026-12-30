@@ -158,8 +158,41 @@ function _matrix(M::AbstractMatrix{<:Real}, name, n, setting)
         )
     )
     foreach(x -> _check_contact(x, name, setting), M)
-    return Matrix(M)
+    return Matrix(_one_type(M))
 end
+
+# An array that mixes types of number, such as `Real[1 0.5; 0.5 1]`, with one
+# type for all of them, taken from the numbers. Enzyme gives wrong gradients,
+# with no error, for a copy of a mixed one. An array that has one type already
+# is left alone, whatever its numbers are.
+_one_type(x) = x
+function _one_type(x::AbstractArray{T}) where {T <: Real}
+    isconcretetype(T) && return x
+    common = mapreduce(typeof, promote_type, x)
+    isconcretetype(common) || throw(
+        ArgumentError(
+            "the numbers in $(summary(x)) have no type in common; convert " *
+                "them to one type first"
+        )
+    )
+    return convert(AbstractArray{common}, x)
+end
+
+# Whether the array that `_float_type` gives can hold the numbers in `x`. A
+# `Vector{Real}` with the numbers of ForwardDiff or ReverseDiff in it doesn't
+# fit, and the caller starts again with `_one_type(x)`. Plain numbers stay as
+# they are, as Enzyme gives wrong gradients, with no error, when the types of
+# the scales aren't known.
+_fits_float(x) = true
+_fits_float(x::AbstractArray{T}) where {T <: Real} =
+    isconcretetype(T) || all(v -> float(v) isa float(T), x)
+
+# The type of a result from arrays with these element types. An abstract one
+# such as `Real` counts as `Float64`, which its numbers fit. It is swapped
+# before the types are promoted, as `Real` would hide the others.
+_float_type(Ts...) = float(promote_type(map(_no_abstract, Ts)...))
+_no_abstract(T) = isconcretetype(T) ? T : float(T)
+
 _matrix(M, name, n, setting) = _throw_matrix(M, name, setting)
 function _matrix(M::AbstractMatrix, name, n, setting)
     throw(

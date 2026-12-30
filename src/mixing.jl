@@ -47,6 +47,7 @@ function mixing(people::Strata, R = 1; scales...)
     haskey(scales, :R) && throw(
         ArgumentError("`R` goes after the groups, as in `mixing(people, R)`")
     )
+    _fits_float(R) || return mixing(people, _one_type(R); scales...)
     _check_R(R, length(people))
     C = contacts(people; scales...)
     return _mixing(C, R, people)
@@ -56,19 +57,23 @@ end
 # The contacts of group `h` add up to `total`.
 _infections(contact, total, R) = R * contact / total
 
+# Filled by loops, as Enzyme can't follow a comprehension that holds an `R` that
+# is fixed next to contacts that are not.
 function _mixing(C::Matrix, R::Union{Real, AbstractVector}, people)
     totals = _totals(C, people)
-    return [
-        _infections(C[g, h], totals[h], _of(R, h))
-            for g in axes(C, 1), h in axes(C, 2)
-    ]
+    K = zeros(_float_type(eltype(C), eltype(R)), size(C))
+    for h in axes(C, 2), g in axes(C, 1)
+        K[g, h] = _infections(C[g, h], totals[h], _of(R, h))
+    end
+    return K
 end
 function _mixing(C::Matrix, R::AbstractMatrix, people)
     totals = _totals(C, people)
-    return [
-        _infections(C[g, h], totals[h], R[h, day])
-            for g in axes(C, 1), h in axes(C, 2), day in axes(R, 2)
-    ]
+    K = zeros(_float_type(eltype(C), eltype(R)), size(C)..., size(R, 2))
+    for day in axes(R, 2), h in axes(C, 2), g in axes(C, 1)
+        K[g, h, day] = _infections(C[g, h], totals[h], R[h, day])
+    end
+    return K
 end
 function _mixing(C::Array{<:Any, 3}, R, people)
     R isa AbstractMatrix && size(R, 2) != size(C, 3) && throw(
@@ -77,10 +82,11 @@ function _mixing(C::Array{<:Any, 3}, R, people)
         )
     )
     totals = _totals(C, people)
-    return [
-        _infections(C[g, h, day], totals[h, day], _of(R, h, day))
-            for g in axes(C, 1), h in axes(C, 2), day in axes(C, 3)
-    ]
+    K = zeros(_float_type(eltype(C), eltype(R)), size(C))
+    for day in axes(C, 3), h in axes(C, 2), g in axes(C, 1)
+        K[g, h, day] = _infections(C[g, h, day], totals[h, day], _of(R, h, day))
+    end
+    return K
 end
 
 _of(R::Real, h, day = 1) = R
