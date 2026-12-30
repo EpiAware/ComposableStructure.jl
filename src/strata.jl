@@ -158,14 +158,30 @@ function _matrix(M::AbstractMatrix{<:Real}, name, n, setting)
         )
     )
     foreach(x -> _check_contact(x, name, setting), M)
-    return _one_type(M)
+    return Matrix(_one_type(M))
 end
-# Enzyme gives wrong gradients, with no error, for a copy of a matrix that mixes
-# types of number, such as `Real[1 0.5; 0.5 1]`.
-function _one_type(M::AbstractMatrix{T}) where {T}
-    isconcretetype(T) && return Matrix(M)
-    return Matrix{mapreduce(typeof, promote_type, M)}(M)
+# An array that mixes types of number, such as `Real[1 0.5; 0.5 1]`, with one
+# type for all of them. Enzyme gives wrong gradients, with no error, for a copy
+# of a mixed one.
+_one_type(x) = x
+function _one_type(x::AbstractArray{T}) where {T <: Real}
+    isconcretetype(T) && return x
+    return convert(AbstractArray{mapreduce(typeof, promote_type, x)}, x)
 end
+
+
+# The type for results from arrays with these element types. `float` goes to
+# each type before they are promoted, as `promote_type` of `Real` and the
+# numbers of ReverseDiff is `Real`, and `float(Real)` is `Float64`.
+_float_type(Ts...) = promote_type(map(float, Ts)...)
+
+# Whether `float(eltype(x))` can hold the numbers in `x`. A `Vector{Real}` with
+# the numbers of ForwardDiff or ReverseDiff in it doesn't, and the caller starts
+# again with `_one_type(x)`. Plain numbers stay as they are, as Enzyme gives
+# wrong gradients, with no error, when the types of the scales aren't known.
+_fits_float(x) = true
+_fits_float(x::AbstractArray{T}) where {T <: Real} =
+    isconcretetype(T) || all(v -> float(v) isa float(T), x)
 _matrix(M, name, n, setting) = _throw_matrix(M, name, setting)
 function _matrix(M::AbstractMatrix, name, n, setting)
     throw(

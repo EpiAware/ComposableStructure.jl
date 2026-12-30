@@ -79,11 +79,13 @@ move_rates(place)
 """
 function move_rates(people::Strata; scales...)
     given = values(scales)
+    all(map(_fits_float, values(given))) ||
+        return move_rates(people; map(_one_type, given)...)
     _check_move_scales(given, people)
     names, n = _names(people), length(people)::Int
     ones_by_part = NamedTuple{names}(map(Returns(true), names))
     all_scales = values(merge(ones_by_part, given))
-    T = float(promote_type(map(eltype, all_scales)...))
+    T = _float_type(map(eltype, all_scales)...)
     Q = zeros(T, (n, n))
     index = _group_index(people)
     parts = ntuple(identity, length(names))

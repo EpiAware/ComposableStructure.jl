@@ -38,6 +38,8 @@ contacts(age; school = 0.5)
 function contacts(people::Strata; scales...)
     settings = _settings(people)
     given = values(scales)
+    all(map(_fits_float, values(given))) ||
+        return contacts(people; map(_one_type, given)...)
     _check_scales(given, keys(settings))
     isempty(settings) && return _contacts(
         nothing, (_only_default(people),), (true,), _cells(people)
@@ -84,7 +86,7 @@ _ndays(::Real) = 0
 _ndays(scale::AbstractVector) = length(scale)
 
 function _scales_by_day(scales, days)
-    T = float(promote_type(map(eltype, scales)...))
+    T = _float_type(map(eltype, scales)...)
     W = zeros(T, length(scales), days)
     map(ntuple(identity, length(scales)), scales) do s, scale
         for day in axes(W, 2)

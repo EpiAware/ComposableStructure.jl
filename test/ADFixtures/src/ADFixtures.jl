@@ -183,6 +183,37 @@ function fixed_beside_fitted(x)
         sum(abs2, P) + sum(abs2, Q)
 end
 
+# The same numbers in arrays of `Real`, which say nothing of the type of number
+# in them. Fitted ones are in the array, next to fixed ones or alone, or the
+# array is fixed and they are beside it.
+function as_real(f, size...)
+    out = Array{Real}(undef, size...)
+    for i in eachindex(out)
+        out[i] = f(i)
+    end
+    return out
+end
+const REAL_R = as_real(g -> 0.5 + mod(3g, 7) / 5, 23)
+const PAIR = strata(
+    :age => [:child, :old]; home = Real[2 0.5; 0.5 1], work = [1.0 0; 0 3],
+    moves = [(:child => :old) => 1, (:old => :child) => 0.5]
+)
+function real_arrays(x)
+    a, b = exp(x[1]), exp(x[2])
+    alone = as_real(i -> a * i / 200 + b, 23, 9)
+    mixed = as_real(i -> 0.5 + mod(i, 3), 23)
+    mixed[4] = a
+    mixed[20] = b
+    scale = as_real(i -> 1, 2)
+    scale[1] = a * b
+    return sum(abs2, mixing(MANY, a; home = b)) +
+        sum(abs2, mixing(MANY, alone)) + sum(abs2, mixing(MANY, mixed)) +
+        sum(abs2, mixing(MANY, REAL_R; home = a, work = b)) +
+        sum(abs2, contacts(PAIR; home = scale, work = b)) +
+        sum(abs2, movement(PAIR; age = scale)) +
+        sum(abs2, move_rates(PAIR; age = scale))
+end
+
 "The scenarios as `(; name, f, x)`."
 function problems()
     start(n) = [0.3 * (-1)^i * i / 4 for i in 1:n]
@@ -196,6 +227,7 @@ function problems()
         (name = "compartments", f = stages, x = start(11) ./ 3),
         (name = "a table of many groups", f = by_table, x = start(4)),
         (name = "fixed numbers", f = fixed_beside_fitted, x = start(2)),
+        (name = "arrays of real numbers", f = real_arrays, x = start(2)),
         (name = "a tree of infections", f = tree_score, x = start(11) ./ 3),
     ]
 end

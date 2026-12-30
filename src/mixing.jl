@@ -47,6 +47,7 @@ function mixing(people::Strata, R = 1; scales...)
     haskey(scales, :R) && throw(
         ArgumentError("`R` goes after the groups, as in `mixing(people, R)`")
     )
+    _fits_float(R) || return mixing(people, _one_type(R); scales...)
     _check_R(R, length(people))
     C = contacts(people; scales...)
     return _mixing(C, R, people)
@@ -60,7 +61,7 @@ _infections(contact, total, R) = R * contact / total
 # is fixed next to contacts that are not.
 function _mixing(C::Matrix, R::Union{Real, AbstractVector}, people)
     totals = _totals(C, people)
-    K = zeros(_number_type(C, R), size(C))
+    K = zeros(_float_type(eltype(C), eltype(R)), size(C))
     for h in axes(C, 2), g in axes(C, 1)
         K[g, h] = _infections(C[g, h], totals[h], _of(R, h))
     end
@@ -68,7 +69,7 @@ function _mixing(C::Matrix, R::Union{Real, AbstractVector}, people)
 end
 function _mixing(C::Matrix, R::AbstractMatrix, people)
     totals = _totals(C, people)
-    K = zeros(_number_type(C, R), size(C)..., size(R, 2))
+    K = zeros(_float_type(eltype(C), eltype(R)), size(C)..., size(R, 2))
     for day in axes(R, 2), h in axes(C, 2), g in axes(C, 1)
         K[g, h, day] = _infections(C[g, h], totals[h], R[h, day])
     end
@@ -81,13 +82,12 @@ function _mixing(C::Array{<:Any, 3}, R, people)
         )
     )
     totals = _totals(C, people)
-    K = zeros(_number_type(C, R), size(C))
+    K = zeros(_float_type(eltype(C), eltype(R)), size(C))
     for day in axes(C, 3), h in axes(C, 2), g in axes(C, 1)
         K[g, h, day] = _infections(C[g, h, day], totals[h, day], _of(R, h, day))
     end
     return K
 end
-_number_type(C, R) = float(promote_type(eltype(C), eltype(R)))
 
 _of(R::Real, h, day = 1) = R
 _of(R::AbstractVector, h, day = 1) = R[h]
