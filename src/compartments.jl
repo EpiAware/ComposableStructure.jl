@@ -96,6 +96,10 @@ function _total_infectiousness(S, start, infectious)
     return total
 end
 
+# The types below come from `eltype`, which is wrong for arrays of `Real` that
+# hold numbers `Float64` can't. Use `_one_type` and `_float_type` for those, as
+# in `mixing`, and don't copy this form.
+
 # The expected time in each stage, the solution `x` of `-S' * x = start`.
 # People leave a stage at least as fast as they enter others from it, so the
 # elimination needs no pivoting. It is written out as Enzyme can't follow `\`.

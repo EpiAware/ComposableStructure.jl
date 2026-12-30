@@ -198,7 +198,13 @@ const PAIR = strata(
     :age => [:child, :old]; home = Real[2 0.5; 0.5 1], work = [1.0 0; 0 3],
     moves = [(:child => :old) => 1, (:old => :child) => 0.5]
 )
-function real_arrays(x)
+#
+# The type of the result can't be inferred from such an array. It is stated for
+# plain numbers, as Enzyme's forward mode can be wrong, with no error, for a
+# function without a known one.
+real_arrays(x) = sum_real_arrays(x)
+real_arrays(x::Vector{Float64}) = sum_real_arrays(x)::Float64
+function sum_real_arrays(x)
     a, b = exp(x[1]), exp(x[2])
     alone = as_real(i -> a * i / 200 + b, 23, 9)
     mixed = as_real(i -> 0.5 + mod(i, 3), 23)
