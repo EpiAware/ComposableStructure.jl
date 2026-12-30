@@ -72,7 +72,7 @@ draw(
 )
 ```
 
-![](vozrvll.png){width=600px height=450px}
+![](bbvorcj.png){width=600px height=450px}
 
 The epidemic starts in the north and reaches the south through people who move.
 
@@ -94,7 +94,7 @@ population_R(1)
 ```
 
 ```ansi
-2.1631420733962656
+2.163142073396266
 ```
 
 When everyone has the same contacts wherever they live, as here, moving changes nothing. It matters when places differ. Here R is lower in the south, and moving takes people away from where they infect the most.
@@ -112,7 +112,7 @@ draw(
 )
 ```
 
-![](ngmuqpe.png){width=600px height=450px}
+![](blddurm.png){width=600px height=450px}
 
 The faster people move, the more of their infectious time they spend in the south, and R falls.
 

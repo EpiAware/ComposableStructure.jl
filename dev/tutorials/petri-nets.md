@@ -105,7 +105,7 @@ reproduction_number(NextGeneration(V), F)
 ```
 
 ```
-1.7862676632312926
+1.7862676632312928
 ```
 
 This is between the two places' own values, as people spend some of their infectious time in each.
