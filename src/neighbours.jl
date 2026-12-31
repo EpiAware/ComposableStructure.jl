@@ -12,8 +12,9 @@ Groups are numbered in the order of `collect(people)`.
   0 for a group with no neighbours.
 - `connected`: the number of the connected set that each group is in.
   You can get from any group of a set to any other by going from neighbour to
-  neighbour.
-  A group with no neighbours is a set of its own.
+  neighbour, and a group with no neighbours is a set of its own.
+  The sets are numbered 1, 2 and so on with no gaps, in the order of the first
+  group of each, so `maximum(graph.connected)` is how many there are.
 """
 struct Neighbours
     from::Vector{Int}

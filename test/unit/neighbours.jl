@@ -64,6 +64,7 @@ end
     # Two groups are in one set if some number of steps joins them.
     reached = (I + W)^length(rows) .> 0
     @test [a == b for a in graph.connected, b in graph.connected] == reached
+    # Other packages use these numbers as an index, so there can be no gaps.
     @test unique(graph.connected) == 1:maximum(graph.connected)
     # Each set can move up or down on its own.
     precision = Diagonal(graph.totals) - W

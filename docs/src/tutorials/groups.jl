@@ -163,11 +163,11 @@ neighbours(bands)
 # With `form = :average` the matrix takes the average over the neighbours of each group.
 
 reported = [12.0, 30.0, 16.0, 22.0]
+around = adjacency(bands; form = :average) * reported
 smoothing = vcat(
     @transform(DataFrame(bands), :rate = reported, :shown = "Own rate"),
     @transform(
-        DataFrame(bands), :rate = adjacency(bands; form = :average) * reported,
-        :shown = "Average of its neighbours"
+        DataFrame(bands), :rate = around, :shown = "Average of its neighbours"
     )
 )
 draw(
