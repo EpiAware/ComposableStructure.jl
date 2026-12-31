@@ -175,7 +175,8 @@ draw(
         mapping(
         :age => sorter(ages) => "Age", :rate => "Reports per 1000";
         color = :shown => sorter("Own rate", "Average of its neighbours") => ""
-    ) * visual(ScatterLines, linewidth = 2)
+    ) * visual(ScatterLines, linewidth = 2);
+    legend = (; position = :top)
 )
 
 # People aged 30 to 39 have far more reports than the ages on either side, and the other ages are closer to theirs.
