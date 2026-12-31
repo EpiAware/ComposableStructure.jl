@@ -145,6 +145,57 @@ draw(
 # There is a bar for each of the five groups, in the same order as the contacts.
 # [Mixing and movement](@ref mixing) uses an R like this one in a renewal model.
 #
+# ## Which groups are next to each other
+#
+# Some models take groups that are next to each other to be alike, such as ages in order or places that share a border.
+# `neighbours` in a part says which of its levels are next to each other.
+# It is only about being alike, and says nothing about who meets.
+
+using ComposableStructure: adjacency, neighbours
+
+bands = strata(
+    :age => ["0-14", "15-44", "45-64", "65+"];
+    neighbours = ["0-14" => "15-44", "15-44" => "45-64", "45-64" => "65+"]
+)
+neighbours(bands)
+
+# This is a list with each pair once, and `adjacency` gives it as a matrix.
+# With `form = :average` the matrix takes the average over the neighbours of each group.
+
+reported = [12.0, 30.0, 16.0, 22.0]
+smoothing = vcat(
+    @transform(DataFrame(bands), :rate = reported, :shown = "Own rate"),
+    @transform(
+        DataFrame(bands), :rate = adjacency(bands; form = :average) * reported,
+        :shown = "Average of its neighbours"
+    )
+)
+draw(
+    data(smoothing) *
+        mapping(
+        :age => sorter(collect(bands.age)) => "Age", :rate => "Reports per 1000";
+        color = :shown => sorter("Own rate", "Average of its neighbours") => ""
+    ) * visual(ScatterLines, linewidth = 2)
+)
+
+# The ages from 15 to 44 are well above the ages on either side of them.
+#
+# In a product, groups are neighbours if they are next to each other in one part and the same in the rest.
+# A list on the right of a pair stands for a pair with each, and a pair can have a weight, as in `("Mid" => "South") => 2`.
+
+region = strata(
+    :region => ["North", "Mid", "South"];
+    neighbours = ["Mid" => ["North", "South"]]
+)
+neighbours(bands * region)
+
+# A filter can cut the groups into sets with no path between them.
+# `connected` gives the set that each group is in.
+
+neighbours(filter(p -> p.region != "Mid", bands * region)).connected
+
+# North and South have nothing between them now, so they are two sets.
+#
 # ## Where the idea comes from
 #
 # Building structure as a product of parts is the idea of [AlgebraicPetri.jl](https://algebraicjulia.github.io/AlgebraicPetri.jl/dev/), described by [Libkind and others](https://arxiv.org/abs/2203.16345).

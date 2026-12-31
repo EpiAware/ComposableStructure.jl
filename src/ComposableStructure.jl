@@ -36,15 +36,17 @@ include("docstrings.jl")
 
 export strata, contacts, mixing, movement
 export move_rates, compartments, by_day, by_person, stratify
-public Strata
+public Strata, neighbours, adjacency, Neighbours
 # So that its docstring for groups is on the public page.
 public filter
 
 include("moves.jl")
+include("links.jl")
 include("strata.jl")
 include("contacts.jl")
 include("mixing.jl")
 include("movement.jl")
+include("neighbours.jl")
 include("compartments.jl")
 include("by_day.jl")
 include("by_person.jl")

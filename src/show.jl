@@ -21,7 +21,8 @@ function _text(people::Strata, i)
             for (name, M) in pairs(_settings(people)) if M[i] != default
     )
     moves = _text(_moves(people)[i], levels)
-    keywords = join(Iterators.flatten((named, moves)), ", ")
+    links = _text(_neighbours(people)[i], levels)
+    keywords = join(Iterators.flatten((named, moves, links)), ", ")
     settings = isempty(keywords) ? "" : "; " * keywords
     name = _names(people)[i]
     return string("strata(:", name, " => ", shown, matrix, settings, ")")
@@ -39,4 +40,13 @@ function _text(moves::Moves, levels)
         "($(repr(levels[from])) => $(repr(levels[to]))) => $text"
     end
     return ("moves = [" * join(each, ", ") * "]",)
+end
+function _text(links::Links, levels)
+    n = length(links.weights)
+    n > 3 && return ("neighbours = $n pairs",)
+    each = map(links.from, links.to, links.weights) do from, to, weight
+        pair = "$(repr(levels[from])) => $(repr(levels[to]))"
+        isone(weight) ? pair : "($pair) => $weight"
+    end
+    return ("neighbours = [" * join(each, ", ") * "]",)
 end
