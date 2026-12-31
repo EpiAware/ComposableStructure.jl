@@ -153,16 +153,16 @@ draw(
 
 using ComposableStructure: adjacency, neighbours
 
+ages = ["0-9", "10-19", "20-29", "30-39", "40-49", "50-59", "60-69", "70+"]
 bands = strata(
-    :age => ["0-14", "15-44", "45-64", "65+"];
-    neighbours = ["0-14" => "15-44", "15-44" => "45-64", "45-64" => "65+"]
+    :age => ages; neighbours = [ages[i] => ages[i + 1] for i in 1:7]
 )
 neighbours(bands)
 
 # This is a list with each pair once, and `adjacency` gives it as a matrix.
 # With `form = :average` the matrix takes the average over the neighbours of each group.
 
-reported = [12.0, 30.0, 16.0, 22.0]
+reported = [10.0, 13.0, 15.0, 29.0, 20.0, 23.0, 25.0, 28.0]
 around = adjacency(bands; form = :average) * reported
 smoothing = vcat(
     @transform(DataFrame(bands), :rate = reported, :shown = "Own rate"),
@@ -173,12 +173,13 @@ smoothing = vcat(
 draw(
     data(smoothing) *
         mapping(
-        :age => sorter(collect(bands.age)) => "Age", :rate => "Reports per 1000";
+        :age => sorter(ages) => "Age", :rate => "Reports per 1000";
         color = :shown => sorter("Own rate", "Average of its neighbours") => ""
     ) * visual(ScatterLines, linewidth = 2)
 )
 
-# The ages from 15 to 44 are well above the ages on either side of them.
+# People aged 30 to 39 have far more reports than the ages on either side, and the other ages are closer to theirs.
+# A model that takes neighbours to be alike would pull that age towards the rest.
 #
 # In a product, groups are neighbours if they are next to each other in one part and the same in the rest.
 # A list on the right of a pair stands for a pair with each, and a pair can have a weight, as in `("Mid" => "South") => 2`.
@@ -190,11 +191,11 @@ region = strata(
 neighbours(bands * region)
 
 # A filter can cut the groups into sets with no path between them.
-# `connected` gives the set that each group is in.
 
-neighbours(filter(p -> p.region != "Mid", bands * region)).connected
+neighbours(filter(p -> p.region != "Mid", bands * region))
 
 # North and South have nothing between them now, so they are two sets.
+# The field `connected` of the graph has the number of the set that each group is in.
 #
 # ## Where the idea comes from
 #
