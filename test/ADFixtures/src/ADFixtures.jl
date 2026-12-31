@@ -223,6 +223,10 @@ end
 # How much neighbours differ, from the list, and how far each group is from the
 # average of its neighbours, from the matrix. The filter leaves a group with no
 # neighbours. A value for each group and both scales are in `x`.
+#
+# The graph is made in the function on purpose. With one made beforehand, this
+# `sum` over its indices can crash Enzyme in reverse mode on Julia 1.13. The
+# case after this one keeps the graph and uses a loop.
 const BORDERS = filter(
     p -> !(p.age == :old && p.place == :mid),
     strata(
@@ -245,6 +249,27 @@ function smooth(x)
         sum(abs2, values - share * average)
 end
 
+# The same with a graph that is worked out once, as in a fit. It is read as a
+# global and as an argument, both in a loop.
+const GRAPH = neighbours(BORDERS)
+function roughness(graph, values)
+    total = zero(eltype(values))
+    for k in eachindex(graph.weights)
+        difference = values[graph.from[k]] - values[graph.to[k]]
+        total += graph.weights[k] * difference^2
+    end
+    return total
+end
+function smooth_kept(x)
+    values, scale = x[1:8], exp(x[9])
+    total = 0 * scale
+    for k in eachindex(GRAPH.weights)
+        total += GRAPH.weights[k] *
+            abs2(values[GRAPH.from[k]] - scale * values[GRAPH.to[k]])
+    end
+    return 8 * x[9] - scale * roughness(GRAPH, values) / 2 - total
+end
+
 "The scenarios as `(; name, f, x)`."
 function problems()
     start(n) = [0.3 * (-1)^i * i / 4 for i in 1:n]
@@ -260,6 +285,7 @@ function problems()
         (name = "fixed numbers", f = fixed_beside_fitted, x = start(2)),
         (name = "arrays of real numbers", f = real_arrays, x = start(2)),
         (name = "smooth over neighbours", f = smooth, x = start(10) ./ 3),
+        (name = "a graph kept", f = smooth_kept, x = start(9) ./ 3),
         (name = "a tree of infections", f = tree_score, x = start(11) ./ 3),
     ]
 end
