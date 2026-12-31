@@ -13,8 +13,8 @@ import DifferentiationInterfaceTest as DIT
 import ForwardDiff, ReverseDiff, Enzyme, Mooncake
 using ComposableRecurrences: Convolution, Moving, PerStratum, Recurrence,
     TimeVarying
-using ComposableStructure: by_day, compartments, contacts, mixing, move_rates,
-    movement, strata
+using ComposableStructure: adjacency, by_day, compartments, contacts, mixing,
+    move_rates, movement, neighbours, strata
 using ComposedDistributions: branching, group_records, varying
 using Distributions: Gamma, NegativeBinomial, logpdf
 using LinearAlgebra: I
@@ -220,6 +220,31 @@ function sum_real_arrays(x)
         sum(abs2, move_rates(PAIR; age = scale))
 end
 
+# How much neighbours differ, from the list, and how far each group is from the
+# average of its neighbours, from the matrix. The filter leaves a group with no
+# neighbours. A value for each group and both scales are in `x`.
+const BORDERS = filter(
+    p -> !(p.age == :old && p.place == :mid),
+    strata(
+        :age => [:child, :adult, :old];
+        neighbours = [:child => :adult, (:adult => :old) => 2]
+    ) * strata(
+        :place => [:north, :mid, :south];
+        neighbours = [:mid => [:north, :south]]
+    )
+)
+function smooth(x)
+    values, scale, share = x[1:8], exp(x[9]), 1 / (1 + exp(-x[10]))
+    graph = neighbours(BORDERS)
+    rough = sum(eachindex(graph.weights)) do k
+        difference = values[graph.from[k]] - values[graph.to[k]]
+        return graph.weights[k] * difference^2
+    end
+    average = adjacency(BORDERS; form = :average) * values
+    return 8 * x[9] - scale * rough / 2 -
+        sum(abs2, values - share * average)
+end
+
 "The scenarios as `(; name, f, x)`."
 function problems()
     start(n) = [0.3 * (-1)^i * i / 4 for i in 1:n]
@@ -234,6 +259,7 @@ function problems()
         (name = "a table of many groups", f = by_table, x = start(4)),
         (name = "fixed numbers", f = fixed_beside_fitted, x = start(2)),
         (name = "arrays of real numbers", f = real_arrays, x = start(2)),
+        (name = "smooth over neighbours", f = smooth, x = start(10) ./ 3),
         (name = "a tree of infections", f = tree_score, x = start(11) ./ 3),
     ]
 end

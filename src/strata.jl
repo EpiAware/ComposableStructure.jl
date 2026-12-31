@@ -5,13 +5,13 @@ It is a vector with a named tuple for each group, so anything that reads a
 vector of named tuples or a Tables.jl table can use it.
 `people.age` is the age of each group.
 
-`copy(people)` and `people[:]` are the same groups, with their matrices and
-moves, and `filter` keeps those of some groups.
+`copy(people)` and `people[:]` are the same groups, with their matrices, moves
+and neighbours, and `filter` keeps those of some groups.
 Anything else that makes a new vector, such as `collect(people)` or
 `people[1:2]`, gives the rows alone.
 
-Internal: `levels`, `cells`, `settings`, `default` and `moves` hold what the
-groups were built from.
+Internal: `levels`, `cells`, `settings`, `default`, `moves` and `neighbours` hold
+what the groups were built from.
 
 # Examples
 
@@ -28,7 +28,7 @@ people[3]
 """
 struct Strata{
         T <: NamedTuple, L <: Tuple, C <: Tuple, S <: NamedTuple, D <: Tuple,
-        M <: Tuple,
+        M <: Tuple, N <: Tuple,
     } <: AbstractVector{T}
     "The levels of each part."
     levels::L
@@ -40,12 +40,18 @@ struct Strata{
     default::D
     "The moves between the levels of each part, or `nothing`."
     moves::M
+    "Which levels of each part are next to each other, or `nothing`."
+    neighbours::N
 
     function Strata{T}(
-            levels, cells, settings, default, moves
+            levels, cells, settings, default, moves, neighbours
         ) where {T <: NamedTuple}
-        types = map(typeof, (levels, cells, settings, default, moves))
-        return new{T, types...}(levels, cells, settings, default, moves)
+        types = map(
+            typeof, (levels, cells, settings, default, moves, neighbours)
+        )
+        return new{T, types...}(
+            levels, cells, settings, default, moves, neighbours
+        )
     end
 end
 
@@ -74,6 +80,12 @@ A rate can be a function of the person, such as
 `p -> p.age == :old ? 0.01 : 0.05`.
 People who visit and come back are contacts, not moves.
 
+Levels can also be next to each other, such as ages in order or places that
+share a border.
+`neighbours = [:north => :mid, :mid => :south]` says so, and
+[`neighbours`](@ref ComposableStructure.neighbours) gives the pairs of groups.
+It says nothing about who meets or moves.
+
 Build the groups once, before a fit, as Enzyme can't differentiate their
 matrices.
 The scales in [`contacts`](@ref) and [`movement`](@ref) can be fitted.
@@ -84,6 +96,11 @@ The scales in [`contacts`](@ref) and [`movement`](@ref) can be fitted.
 
 # Keyword Arguments
 - `moves`: a list of moves, each `(from => to) => rate`, with rates per day.
+- `neighbours`: a list of pairs, each once or from both sides.
+  `:mid => [:north, :south]` is two pairs, and `(:mid => :north) => 2` has a
+  weight of 2 in place of 1.
+  A matrix that is the same both ways, with 0 for levels that are not next to
+  each other, does as well.
 - `settings`: a matrix, or `I`, for each setting.
 
 # Examples
@@ -107,7 +124,8 @@ length(people)
 - [`movement`](@ref): where people are after some days.
 """
 function strata(
-        part::Pair{Symbol}, matrix = nothing; moves = nothing, settings...
+        part::Pair{Symbol}, matrix = nothing;
+        moves = nothing, neighbours = nothing, settings...
     )
     name, list = part
     list isa Union{AbstractVector, Tuple} || throw(
@@ -129,7 +147,8 @@ function strata(
     end
     return Strata{NamedTuple{(name,), Tuple{eltype(levels)}}}(
         (levels,), (collect(1:n),), NamedTuple{keys(settings)}(each),
-        (default,), (_moves(moves, name, levels),)
+        (default,), (_moves(moves, name, levels),),
+        (_links(neighbours, name, levels),)
     )
 end
 
@@ -235,6 +254,7 @@ _cells(people::Strata) = getfield(people, :cells)
 _settings(people::Strata) = getfield(people, :settings)
 _default(people::Strata) = getfield(people, :default)
 _moves(people::Strata) = getfield(people, :moves)
+_neighbours(people::Strata) = getfield(people, :neighbours)
 
 Base.size(people::Strata) = size(first(_cells(people)))
 Base.IndexStyle(::Type{<:Strata}) = IndexLinear()
@@ -250,7 +270,8 @@ function Base.copy(people::Strata{T}) where {T}
     return Strata{T}(
         map(copy, _levels(people)), map(copy, _cells(people)),
         map(each -> map(_copy, each), _settings(people)),
-        map(_copy, _default(people)), map(_copy, _moves(people))
+        map(_copy, _default(people)), map(_copy, _moves(people)),
+        map(_copy, _neighbours(people))
     )
 end
 Base.getindex(people::Strata, ::Colon) = copy(people)
@@ -258,6 +279,8 @@ _copy(M::Union{AbstractMatrix, UniformScaling}) = copy(M)
 _copy(::Nothing) = nothing
 _copy(moves::Moves) =
     Moves(copy(moves.from), copy(moves.to), _copy_rates(moves.rates))
+_copy(links::Links) =
+    Links(copy(links.from), copy(links.to), copy(links.weights))
 _copy_rates(rates::Vector) = copy(rates)
 _copy_rates(rates::Tuple) = rates
 
@@ -301,7 +324,8 @@ function Base.:*(a::Strata, b::Strata)
     end
     return Strata{T}(
         (_levels(a)..., _levels(b)...), cells, NamedTuple{names}(settings),
-        (_default(a)..., _default(b)...), (_moves(a)..., _moves(b)...)
+        (_default(a)..., _default(b)...), (_moves(a)..., _moves(b)...),
+        (_neighbours(a)..., _neighbours(b)...)
     )
 end
 
@@ -322,7 +346,8 @@ function _setting(people::Strata, setting::Symbol)
 end
 
 @doc raw"""
-The groups for which `keep` is `true`, with the contacts between them.
+The groups for which `keep` is `true`, with the contacts between them, their
+moves and their neighbours.
 
 # Arguments
 - `keep`: a function of one group, a named tuple such as
@@ -351,6 +376,6 @@ function Base.filter(keep, people::Strata)
     cells = map(cell -> cell[kept], _cells(people))
     return Strata{eltype(people)}(
         _levels(people), cells, _settings(people), _default(people),
-        _moves(people)
+        _moves(people), _neighbours(people)
     )
 end
