@@ -97,7 +97,7 @@ draw(
 )
 ```
 
-![](mlfjfat.png){width=600px height=450px}
+![](wpebsdp.png){width=600px height=450px}
 
 `mixing` turns the contacts into infections. Its columns add up to R, the number of people that one infected person in each group infects.
 

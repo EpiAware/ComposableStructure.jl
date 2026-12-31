@@ -88,7 +88,7 @@ draw(
 )
 ```
 
-![](lhsomwg.png){width=800px height=700px}
+![](nalmfjh.png){width=800px height=700px}
 
 The top left and bottom right of each panel are contacts between places, and of the three settings only work has any.
 
@@ -110,7 +110,7 @@ draw(
 )
 ```
 
-![](jgsrkji.png){width=600px height=450px}
+![](qdmuzjz.png){width=600px height=450px}
 
 Children lose most of their contacts, and older people none.
 
@@ -147,7 +147,7 @@ draw(
 )
 ```
 
-![](zhdzjbk.png){width=600px height=450px}
+![](lxkabht.png){width=600px height=450px}
 
 These are the contacts of an unvaccinated adult in the north. Each bar is split 40 to 60, and the contacts in the south are those at work.
 
@@ -170,9 +170,78 @@ draw(
 )
 ```
 
-![](fpkeueg.png){width=600px height=450px}
+![](slfxxjx.png){width=600px height=450px}
 
 There is a bar for each of the five groups, in the same order as the contacts. [Mixing and movement](/tutorials/mixing#mixing) uses an R like this one in a renewal model.
+
+## Which groups are next to each other
+
+Some models take groups that are next to each other to be alike, such as ages in order or places that share a border. `neighbours` in a part says which of its levels are next to each other. It is only about being alike, and says nothing about who meets.
+
+```julia
+using ComposableStructure: adjacency, neighbours
+
+ages = ["0-9", "10-19", "20-29", "30-39", "40-49", "50-59", "60-69", "70+"]
+bands = strata(
+    :age => ages; neighbours = [ages[i] => ages[i + 1] for i in 1:7]
+)
+neighbours(bands)
+```
+
+```ansi
+Neighbours: 7 pairs among 8 groups, in 1 connected set
+```
+
+This is a list with each pair once, and `adjacency` gives it as a matrix. With `form = :average` the matrix takes the average over the neighbours of each group.
+
+```julia
+reported = [10.0, 13.0, 15.0, 29.0, 20.0, 23.0, 25.0, 28.0]
+around = adjacency(bands; form = :average) * reported
+smoothing = vcat(
+    @transform(DataFrame(bands), :rate = reported, :shown = "Own rate"),
+    @transform(
+        DataFrame(bands), :rate = around, :shown = "Average of its neighbours"
+    )
+)
+draw(
+    data(smoothing) *
+        mapping(
+        :age => sorter(ages) => "Age", :rate => "Reports per 1000";
+        color = :shown => sorter("Own rate", "Average of its neighbours") => ""
+    ) * visual(ScatterLines, linewidth = 2);
+    legend = (; position = :top)
+)
+```
+
+![](jwywghq.png){width=600px height=450px}
+
+People aged 30 to 39 have far more reports than the ages on either side, and the other ages are closer to theirs. A model that takes neighbours to be alike would pull that age towards the rest.
+
+In a product, groups are neighbours if they are next to each other in one part and the same in the rest. A list on the right of a pair stands for a pair with each, and a pair can have a weight, as in `("Mid" => "South") => 2`.
+
+```julia
+region = strata(
+    :region => ["North", "Mid", "South"];
+    neighbours = ["Mid" => ["North", "South"]]
+)
+neighbours(bands * region)
+```
+
+```ansi
+Neighbours: 37 pairs among 24 groups, in 1 connected set
+```
+
+A filter can cut the groups into sets with no path between them.
+
+```julia
+neighbours(filter(p -> p.region != "Mid", bands * region))
+```
+
+```ansi
+Neighbours: 14 pairs among 16 groups, in 2 connected sets
+```
+
+North and South have nothing between them now, so they are two sets. The field `connected` of the graph has the number of the set that each group is in.
 
 ## Where the idea comes from
 

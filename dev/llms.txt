@@ -10,15 +10,18 @@ Repository: https://github.com/EpiAware/ComposableStructure.jl. Load only the in
 
 Full signatures and docstrings live in [Public API](lib/public.md) or via `@doc ComposableStructure.<symbol>`.
 
+- `Neighbours`: Which groups are next to each other, as `neighbours` gives it.
 - `Strata`: The groups that `strata` builds, on their own or multiplied together.
+- `adjacency`: Which groups are next to each other, as a matrix with a row and a column for each group.
 - `by_day`: A table with a row for each group and day, from matrices with a row for each group and a column for each day.
 - `by_person`: A table with a row for every person in a population, infected or not, from the size of each group and the cases of an outbreak.
 - `compartments`: The matrices of a compartment model with groups, `F` for new infections and `V` for everything else.
 - `contacts`: The contacts between every pair of groups, as a matrix.
-- `filter`: The groups for which `keep` is `true`, with the contacts between them.
+- `filter`: The groups for which `keep` is `true`, with the contacts between them, their moves and their neighbours.
 - `mixing`: The infections in every group caused by one infected person in each group, as a matrix.
 - `move_rates`: The rates of moving between groups, as a matrix.
 - `movement`: Where people are after some days of moving, as a matrix.
+- `neighbours`: Which groups are next to each other, as a list of pairs.
 - `strata`: One part of a population: a name, its levels and how people in them meet.
 - `stratify`: Groups and movement for a disease model written as a Petri net in AlgebraicPetri.
 

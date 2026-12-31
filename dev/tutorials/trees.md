@@ -86,7 +86,7 @@ draw(
 )
 ```
 
-![](uskvnov.png){width=600px height=450px}
+![](yknqpej.png){width=600px height=450px}
 
 Infections reach the south through adults, who meet people from both places at work.
 
@@ -157,7 +157,7 @@ draw(
 )
 ```
 
-![](qpmitab.png){width=600px height=450px}
+![](bapreiv.png){width=600px height=450px}
 
 The three agree on how many people each group infects and when. The renewal model is a little below the others, as it counts time in whole days.
 
@@ -216,7 +216,7 @@ draw(
 )
 ```
 
-![](hfmuzfu.png){width=600px height=450px}
+![](akfnjbe.png){width=600px height=450px}
 
 Both are highest close to 1. With some groups missing the curve is flatter, so the tree says a little less about contacts at work.
 
@@ -252,6 +252,6 @@ draw(
 )
 ```
 
-![](qntcooz.png){width=600px height=450px}
+![](ikgsfln.png){width=600px height=450px}
 
 By day 40 about a third of the children in the north have been infected, twice the share of adults there. The cases alone could not say so, as they leave out everyone who was not infected.

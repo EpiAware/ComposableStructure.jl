@@ -22,6 +22,25 @@ contacts(people)
  0.0  0.5  1.0  6.0
 ```
 
+## `Neighbours`
+
+Which groups are next to each other, as [`neighbours`](@ref) gives it.
+
+It is a list of pairs and not a matrix.
+Groups are numbered in the order of `collect(people)`.
+
+# Fields
+- `from`, `to`: the two groups of each pair.
+  Each pair is there once, with the lower number in `from`.
+- `weights`: the weight of each pair.
+- `totals`: the sum of the weights of the pairs that each group is in, which is
+  0 for a group with no neighbours.
+- `connected`: the number of the connected set that each group is in.
+  You can get from any group of a set to any other by going from neighbour to
+  neighbour, and a group with no neighbours is a set of its own.
+  The sets are numbered 1, 2 and so on with no gaps, in the order of the first
+  group of each, so `maximum(graph.connected)` is how many there are.
+
 ## `Strata`
 
 The groups that [`strata`](@ref) builds, on their own or multiplied together.
@@ -30,13 +49,13 @@ It is a vector with a named tuple for each group, so anything that reads a
 vector of named tuples or a Tables.jl table can use it.
 `people.age` is the age of each group.
 
-`copy(people)` and `people[:]` are the same groups, with their matrices and
-moves, and `filter` keeps those of some groups.
+`copy(people)` and `people[:]` are the same groups, with their matrices, moves
+and neighbours, and `filter` keeps those of some groups.
 Anything else that makes a new vector, such as `collect(people)` or
 `people[1:2]`, gives the rows alone.
 
-Internal: `levels`, `cells`, `settings`, `default` and `moves` hold what the
-groups were built from.
+Internal: `levels`, `cells`, `settings`, `default`, `moves` and `neighbours` hold
+what the groups were built from.
 
 # Examples
 
@@ -49,6 +68,48 @@ people[3]
 # output
 
 (age = :child, place = :south)
+```
+
+## `adjacency`
+
+Which groups are next to each other, as a matrix with a row and a column for
+each group.
+
+[`neighbours`](@ref ComposableStructure.neighbours) gives the same as a list,
+which is much smaller when there are many groups.
+
+# Arguments
+- `people`: the groups, from [`strata`](@ref).
+
+# Keyword Arguments
+- `form`: what is in the matrix.
+  - `:binary`, the default, has 1 for neighbours.
+  - `:weighted` has the weight of each pair.
+  - `:average` has the weights divided by the sum of their row, so
+    `adjacency(people; form = :average) * x` is the average of `x` over the
+    neighbours of each group.
+    A group with no neighbours has a row of zeros, and so an average of 0.
+
+Everything else is 0 in all three.
+
+# Examples
+
+```jldoctest
+using ComposableStructure
+using ComposableStructure: adjacency
+
+age = strata(
+    :age => [:child, :adult, :old];
+    neighbours = [:child => :adult, (:adult => :old) => 3]
+)
+adjacency(age; form = :average)
+
+# output
+
+3×3 Matrix{Float64}:
+ 0.0   1.0  0.0
+ 0.25  0.0  0.75
+ 0.0   1.0  0.0
 ```
 
 ## `by_day`
@@ -276,7 +337,8 @@ contacts(age; school = 0.5)
 
 ## `filter`
 
-The groups for which `keep` is `true`, with the contacts between them.
+The groups for which `keep` is `true`, with the contacts between them, their
+moves and their neighbours.
 
 # Arguments
 - `keep`: a function of one group, a named tuple such as
@@ -421,6 +483,76 @@ round.(movement(place, 7); digits = 2)
 `Recurrence(Moving(w, P); coupling = K)` in ComposableRecurrences is a renewal
 model in which people move after they are infected.
 
+## `neighbours`
+
+Which groups are next to each other, as a list of pairs.
+
+Give each part its neighbours in [`strata`](@ref).
+Ages next to each other, wards that share staff and places that share a border
+are all the same thing here, and nothing needs a map.
+
+In a product, two groups are neighbours if they are neighbours in one part and
+the same in all the others.
+`filter` drops the pairs of the groups that it drops.
+That can cut the rest into sets with no path between them, and `connected` says
+which set each group is in.
+
+A smooth effect over the groups needs only this list.
+Its size is often measured by the sum over pairs of the weight times the square
+of the difference,
+
+```math
+\sum_{k} w_k (x_{a_k} - x_{b_k})^2,
+```
+
+where pair ``k`` joins the groups ``a_k`` and ``b_k`` with weight ``w_k``.
+
+# Arguments
+- `people`: the groups, from [`strata`](@ref).
+
+# Returns
+A [`Neighbours`](@ref ComposableStructure.Neighbours), with the plain vectors
+`from`, `to`, `weights`, `totals` and `connected`.
+
+# Examples
+
+```jldoctest
+using ComposableStructure
+using ComposableStructure: neighbours
+
+age = strata(
+    :age => [:child, :adult, :old];
+    neighbours = [:child => :adult, :adult => :old]
+)
+graph = neighbours(age)
+
+# output
+
+Neighbours: 2 pairs among 3 groups, in 1 connected set
+```
+
+Without the adults, nobody is left next to anyone:
+
+```jldoctest
+using ComposableStructure
+using ComposableStructure: neighbours
+
+age = strata(
+    :age => [:child, :adult, :old];
+    neighbours = [:child => :adult, :adult => :old]
+)
+neighbours(filter(p -> p.age != :adult, age)).connected
+
+# output
+
+2-element Vector{Int64}:
+ 1
+ 2
+```
+
+# See also
+- [`adjacency`](@ref ComposableStructure.adjacency): the same as a matrix.
+
 ## `strata`
 
 One part of a population: a name, its levels and how people in them meet.
@@ -447,6 +579,12 @@ A rate can be a function of the person, such as
 `p -> p.age == :old ? 0.01 : 0.05`.
 People who visit and come back are contacts, not moves.
 
+Levels can also be next to each other, such as ages in order or places that
+share a border.
+`neighbours = [:north => :mid, :mid => :south]` says so, and
+[`neighbours`](@ref ComposableStructure.neighbours) gives the pairs of groups.
+It says nothing about who meets or moves.
+
 Build the groups once, before a fit, as Enzyme can't differentiate their
 matrices.
 The scales in [`contacts`](@ref) and [`movement`](@ref) can be fitted.
@@ -457,6 +595,11 @@ The scales in [`contacts`](@ref) and [`movement`](@ref) can be fitted.
 
 # Keyword Arguments
 - `moves`: a list of moves, each `(from => to) => rate`, with rates per day.
+- `neighbours`: a list of pairs, each once or from both sides.
+  `:mid => [:north, :south]` is two pairs, and `(:mid => :north) => 2` has a
+  weight of 2 in place of 1.
+  A matrix that is the same both ways, with 0 for levels that are not next to
+  each other, does as well.
 - `settings`: a matrix, or `I`, for each setting.
 
 # Examples

@@ -72,7 +72,7 @@ draw(
 )
 ```
 
-![](bbvorcj.png){width=600px height=450px}
+![](vteyeoa.png){width=600px height=450px}
 
 The epidemic starts in the north and reaches the south through people who move.
 
@@ -112,7 +112,7 @@ draw(
 )
 ```
 
-![](blddurm.png){width=600px height=450px}
+![](qxgwpnz.png){width=600px height=450px}
 
 The faster people move, the more of their infectious time they spend in the south, and R falls.
 
