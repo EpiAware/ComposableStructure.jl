@@ -22,7 +22,7 @@ ComposableStructureLoweredDistributionsExt = "LoweredDistributions"
 
 [compat]
 AlgebraicPetri = "0.10"
-DocStringExtensions = "0.9.5"
+DocStringExtensions = "0.9.5, 0.10"
 LinearAlgebra = "1"
 LoweredDistributions = "0.2"
 PrecompileTools = "1"
